@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
-import { useApp, Kpi, Sec, TRACKS, APPROVED, ST, STN, periodName, shortName } from '../lib'
+import { useApp, Kpi, Sec, TRACKS, APPROVED, ST, STN, periodName, shortName, fmt, fdate } from '../lib'
 import Icon, { TRACK_ICON } from '../Icon'
 import { RoleHero, Funnel, Task, Bars, Ring } from '../ui'
+import DivisionBoard from './DivisionBoard'
+import { CountUp } from '../motion'
 
 // لوحة فريق الإجادة: مؤشرات وإحصاءات ومتابعة أداء المسارات عن بعد
 export default function CommandHome({ go }) {
@@ -20,6 +22,8 @@ export default function CommandHome({ go }) {
   const nowQ = Math.ceil((new Date().getMonth() + 1) / 3); const curQ = year === new Date().getFullYear() ? nowQ : 0
   const missing = curQ ? svcDivs.filter((d) => !all.some((n) => n.track === 'service' && n.division_id === d.id && n.period === curQ)) : []
   const rank = divisions.filter((d) => !d.counted_in_parent).map((d) => ({ d, n: all.filter((n) => n.division_id === d.id && APPROVED.includes(n.status)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 6)
+  const hon = all.filter((n) => n.status === 'honored')
+  const lastHon = [...hon].sort((a, b) => String(b.honored_on || '').localeCompare(String(a.honored_on || ''))).slice(0, 6)
   const tasks = [[toHonor, 'محالة للصرف بانتظار تسجيل التكريم', 'trophy', 'reports'], [pendReq, 'طلبات انضمام بانتظار الاعتماد', 'users', 'settings']]
   const open = cycles.filter((x) => x.year === year && x.is_open).length
   const mine = (t) => yr.filter((n) => n.track === t)
@@ -40,21 +44,27 @@ export default function CommandHome({ go }) {
       <Kpi i={3} icon="trophy" c="#00253e" l="مُكرَّمون" v={c((n) => n.status === 'honored')} /></div>
     {(toHonor > 0 || pendReq > 0 || back > 0) && <><Sec t="يحتاج متابعتك" /><div className="tasks stg">{tasks.filter((t) => t[0] > 0).map(([n, l, ic, to]) => <Task key={l} n={n} label={l} icon={ic} onClick={() => go(to)} />)}
       {back > 0 && <Task n={back} label="ترشيحات أعادتها جهات الاعتماد للاستكمال" icon="alert" onClick={() => go('review')} tone="warn" />}</div></>}
+    <Sec t="إحصاءات المكرَّمين"><span className="muted small">كل ما سُجّل تكريمه هذه السنة</span></Sec>
+    <div className="grid g4 stg">
+      <div className="card kpi halo" style={{ '--i': 0 }}><span className="kic"><Icon n="trophy" size={22} /></span><div className="l">إجمالي المكرَّمين</div><div className="v num"><CountUp value={hon.length} /></div><div className="s">{new Set(hon.map((n) => n.emp_no)).size} موظفاً</div></div>
+      <Kpi i={1} icon="coin" c="#aa7f67" l="مبالغ التكريم" v={fmt(hon.reduce((s, n) => s + Number(n.amount || 0), 0))} s="ر.ع" />
+      <Kpi i={2} icon="unit" c="#0f446c" l="جهات لها مكرَّم" v={new Set(hon.map((n) => n.division_id)).size} s={`من ${divisions.filter((d) => d.active && !d.counted_in_parent).length}`} />
+      <Kpi i={3} icon="clock" c="#00827a" l="بانتظار تسجيل التكريم" v={all.filter((n) => n.status === 'to_pay').length} s="أُحيلت للصرف" /></div>
+    <div className="grid g2 stg" style={{ marginTop: 14 }}>
+      <div className="card"><h3>المكرَّمون حسب الربع والمسار</h3><Bars labels={['ر1', 'ر2', 'ر3', 'ر4']} series={[{ c: TRACKS.service.c, v: q4.map((p) => hon.filter((n) => n.track === 'service' && n.period === p).length) }, { c: TRACKS.initiator.c, v: q4.map((p) => hon.filter((n) => n.track === 'initiator' && n.period === p).length) }, { c: TRACKS.innovator.c, v: q4.map((p) => hon.filter((n) => n.track === 'innovator' && Math.ceil(n.period * 2) === p).length) }]} />
+        <div className="legend">{Object.values(TRACKS).map((T) => <span key={T.short}><i style={{ background: T.c }} />{T.short}</span>)}</div></div>
+      <div className="card"><h3>آخر المكرَّمين</h3><div className="honlist">{lastHon.length ? lastHon.map((n) => <div key={n.id} className="hli"><span className="hdot" style={{ background: TRACKS[n.track].c }} /><div><b>{n.emp_name}</b><div className="muted small">{divisions.find((d) => d.id === n.division_id)?.name} · {TRACKS[n.track].short}</div></div><span className="muted small num">{fdate(n.honored_on)}</span></div>) : <span className="muted">لا مكرَّمين بعد.</span>}</div></div></div>
     <Sec t="أداء المسارات" />
     <div className="grid g3 stg">{Object.entries(TRACKS).map(([k, T], i) => { const t = mine(k); const ap = t.filter((n) => APPROVED.includes(n.status)).length; const exp = k === 'service' ? svcDivs.length * 4 : k === 'innovator' ? 6 : 0
       return <div className="card trk lift" key={k} style={{ '--c': T.c, '--i': i }}><div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><div className="ic-box"><Icon n={TRACK_ICON[k]} size={26} /></div><div><h3 style={{ fontSize: 17 }}>{T.name}</h3><div className="muted small">يعتمده: {T.appr}</div></div></div>
-        <div className="tmini"><div><b className="num">{t.length}</b><span>واردة</span></div><div><b className="num">{t.filter((n) => n.status === 'review').length}</b><span>بانتظار الاعتماد</span></div><div><b className="num">{ap}</b><span>معتمدة</span></div><div><b className="num">{t.filter((n) => n.status === 'honored').length}</b><span>مُكرَّمة</span></div></div>
+        <div className="tmini"><div><b className="num">{t.length}</b><span>واردة</span></div><div><b className="num">{t.filter((n) => n.status === 'review').length}</b><span>بانتظار الاعتماد</span></div><div><b className="num">{ap}</b><span>معتمدة</span></div><div><b className="num">{t.filter((n) => n.status === 'honored').length}</b><span>مُكرَّم</span></div></div>
         {exp > 0 && !fl.q && <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}><Ring value={ap} max={exp} color={T.c}>{Math.round((ap / exp) * 100)}%</Ring><div className="muted small">{ap} من {exp} {k === 'service' ? 'جائزة (جهة × ربع)' : 'مراكز'}</div></div>}</div> })}</div>
     <div className="grid g2 stg" style={{ marginTop: 14 }}>
       <div className="card"><h3>مقارنة الأرباع — المعتمدون</h3><Bars labels={['ر1', 'ر2', 'ر3', 'ر4']} series={[{ c: TRACKS.service.c, v: q4.map((p) => all.filter((n) => n.track === 'service' && n.period === p && APPROVED.includes(n.status)).length) }, { c: TRACKS.initiator.c, v: q4.map((p) => all.filter((n) => n.track === 'initiator' && n.period === p && APPROVED.includes(n.status)).length) }]} />
         <div className="legend"><span><i style={{ background: TRACKS.service.c }} />خدمة المستفيدين</span><span><i style={{ background: TRACKS.initiator.c }} />المبادر</span></div></div>
       <div className="card"><h3>الجهات الأكثر اعتماداً</h3><div style={{ marginTop: 10 }}>{rank.length ? rank.map((x) => <div className="ur" key={x.d.id}><span className="un">{x.d.name}</span><span className="ub"><i style={{ width: `${(x.n / rank[0].n) * 100}%` }} /></span><span className="num uv">{x.n}</span></div>) : <span className="muted">لا اعتمادات بعد.</span>}</div></div></div>
     <Sec t="مسار الترشيحات" /><div className="card"><Funnel stages={stages} onPick={() => go('review')} /></div>
-    <Sec t="حصر الجهات"><span className="muted small">حالة كل جهة في المسارات · {open} دورة مفتوحة</span></Sec>
-    <div className="card tw"><table className="matrix"><thead><tr><th>الجهة</th><th colSpan="4">خدمة المستفيدين (الأرباع)</th><th>المبادر</th><th>المبتكر</th></tr></thead><tbody>
-      {divisions.filter((d) => d.active && !d.counted_in_parent && (!fl.gov || d.governorate === fl.gov)).map((d) => { const dn = all.filter((n) => n.division_id === d.id)
-        const sv = (q) => { const w = dn.find((n) => n.track === 'service' && n.period === q && APPROVED.includes(n.status)); const p = dn.find((n) => n.track === 'service' && n.period === q && ['review', 'needs_info'].includes(n.status)); return w ? <span className="cell win" title={w.emp_name}><Icon n="trophy" size={13} />{q}</span> : p ? <span className="cell pend">{q}</span> : <span className="cell none">{d.is_service ? '·' : '—'}</span> }
-        const ini = dn.filter((n) => n.track === 'initiator'); const inv = dn.filter((n) => n.track === 'innovator')
-        return <tr key={d.id}><td>{d.name}</td>{q4.map((q) => <td key={q}>{sv(q)}</td>)}<td>{ini.length ? <span className="cell win">{ini.length} · معتمد {ini.filter((n) => APPROVED.includes(n.status)).length}</span> : <span className="cell none">·</span>}</td><td>{inv.length ? <span className="cell win"><Icon n="bulb" size={13} />{inv.length}</span> : <span className="cell none">·</span>}</td></tr> })}</tbody></table></div>
+    <Sec t="لوحة الجهات"><span className="muted small">حالة كل جهة في المسارات الثلاثة · {open} دورة مفتوحة</span></Sec>
+    <DivisionBoard />
   </>
 }
