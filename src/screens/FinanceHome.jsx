@@ -1,78 +1,55 @@
-import { useState, useEffect, useMemo } from 'react'
-import { useApp, Kpi, Sec, TRACKS, periodName, fmt, fdate, Tk } from '../lib'
+import { useState, useMemo } from 'react'
+import { useApp, Kpi, Sec, fmt } from '../lib'
 import Icon from '../Icon'
-import { RoleHero } from '../ui'
-import { burst } from '../motion'
+import { RoleHero, Task, Pipeline } from '../ui'
+import { stamp, CountUp } from '../motion'
 import NomModal from './NomModal'
 
 const since = (n) => (n.submitted_at ? Math.max(0, Math.floor((Date.now() - new Date(n.submitted_at)) / 864e5)) : null)
 
-// الشؤون الإدارية والمالية: إجراءان منفصلان — (1) اعتماد ترشيحات المبادر، (2) الإحالة للصرف لكل ما اعتُمد في المسارات الثلاثة
+// الشؤون الإدارية والمالية — الاعتماد: ترشيحات المبادر تصلها مباشرة
 export default function FinanceHome({ go }) {
   const { me, year, noms, divName, rpc, reload, say } = useApp()
-  const [sel, setSel] = useState(null); const [rows, setRows] = useState([]); const [busy, setBusy] = useState(false)
-  const [p1, setP1] = useState({}); const [p2, setP2] = useState({}); const [p3, setP3] = useState({}); const [dd, setDd] = useState(new Date().toISOString().slice(0, 10)); const [tf, setTf] = useState(''); const [qf, setQf] = useState(0)
-  useEffect(() => { rpc('budget_table', { p_year: year }).then((r) => setRows(r || [])).catch(() => {}) }, [year, noms])
+  const [sel, setSel] = useState(null); const [busy, setBusy] = useState(false); const [pick, setPick] = useState({}); const [tf, setTf] = useState('')
   const yr = useMemo(() => noms.filter((n) => n.year === year), [noms, year])
-  const sum = (k) => rows.reduce((s, r) => s + Number(r[k]), 0)
   const wait = yr.filter((n) => n.track === 'initiator' && n.status === 'review')
-  const inQ = (n) => !qf || (n.track === 'innovator' ? n.period === Math.ceil(qf / 2) : n.period === qf)
-  const ready = yr.filter((n) => n.status === 'approved' && (!tf || n.track === tf) && inQ(n))
-  const sent = yr.filter((n) => n.status === 'to_pay'); const done = yr.filter((n) => n.status === 'honored')
-  const c1 = wait.filter((n) => p1[n.id]); const c2 = ready.filter((n) => p2[n.id]); const c3 = sent.filter((n) => p3[n.id])
-  const tot = (l) => l.reduce((s, n) => s + Number(n.amount || 0), 0)
-  const todo = wait.length + yr.filter((n) => n.status === 'approved').length + sent.length
-  const run = async (list, action, msg, setP, date) => {
-    if (!list.length) return say('حدّد ترشيحاً واحداً على الأقل')
-    if (!window.confirm(`${msg} لعدد ${list.length}؟`)) return
+  const list = wait
+  const chosen = list.filter((n) => pick[n.id]); const total = chosen.reduce((s, n) => s + Number(n.amount || 0), 0)
+  const appr = yr.filter((n) => n.status === 'approved'); const sent = yr.filter((n) => n.status === 'to_pay'); const done = yr.filter((n) => n.status === 'honored')
+  const sm = (l) => fmt(l.reduce((s, n) => s + Number(n.amount || 0), 0))
+  const approvedInit = yr.filter((n) => n.track === 'initiator' && ['approved', 'to_pay', 'honored'].includes(n.status))
+  const approve = async () => {
+    if (!chosen.length) return say('حدّد ترشيحاً واحداً على الأقل')
+    if (!window.confirm(`اعتماد ${chosen.length} ترشيح بإجمالي ${fmt(total)} ر.ع؟`)) return
     setBusy(true); let ok = 0
-    for (const n of list) { try { await rpc('transition_nomination', { p_id: n.id, p_action: action, p_date: date || null }); ok++ } catch (e) { say(e.message || 'تعذّر التنفيذ'); break } }
-    setBusy(false); setP({}); await reload(); if (ok) { say(`تم تنفيذ ${ok} ترشيح`); burst() }
+    for (const n of chosen) { try { await rpc('transition_nomination', { p_id: n.id, p_action: 'approve' }); ok++ } catch (e) { say(e.message || 'تعذّر الاعتماد'); break } }
+    setBusy(false); setPick({}); await reload(); if (ok) { say(`اعتُمد ${ok} ترشيح`); stamp('تم الاعتماد') }
   }
-  const all1 = wait.length > 0 && wait.every((n) => p1[n.id]); const all2 = ready.length > 0 && ready.every((n) => p2[n.id]); const all3 = sent.length > 0 && sent.every((n) => p3[n.id])
-  const top = [...rows].sort((a, b) => b.allocation - a.allocation).slice(0, 8)
+  const all = list.length > 0 && list.every((n) => pick[n.id])
   return <>
-    <RoleHero role="admin_fin" name={me.full_name} stat={[todo, todo === 1 ? 'إجراء مالي بانتظارك' : 'إجراءات مالية بانتظارك']} />
+    <RoleHero role="admin_fin" name={me.full_name} stat={[wait.length, wait.length === 1 ? 'ترشيح مبادر بانتظار اعتمادك' : 'ترشيحات مبادر بانتظار اعتمادك']} />
     <div className="grid g4 stg" style={{ marginTop: 14 }}>
-      <Kpi i={0} icon="coin" c="#aa7f67" l="إجمالي مخصصات المبادر" v={fmt(sum('allocation'))} s="ر.ع" />
-      <Kpi i={1} icon="check" c="#43b987" l="معتمد المبادر" v={fmt(sum('q1') + sum('q2') + sum('q3') + sum('q4'))} s="ر.ع" />
-      <Kpi i={2} icon="download" c="#0f446c" l="أُحيل للصرف (كل المسارات)" v={fmt(tot(sent) + tot(done))} s="ر.ع" />
-      <Kpi i={3} icon="shield" c="#00253e" l="رصيد المبادر المتاح" v={fmt(sum('balance'))} s="ر.ع" /></div>
+      <Kpi i={0} icon="review" c="#0f446c" l="بانتظار اعتمادي" v={wait.length} s="ترشيح مبادر" />
+      <Kpi i={1} icon="check" c="#43b987" l="معتمد المبادر هذه السنة" v={approvedInit.length} s={`${sm(approvedInit)} ر.ع`} />
+      <Kpi i={2} icon="clock" c="#aa7f67" l="أقدم ترشيح منتظر" v={Math.max(0, ...wait.map((n) => since(n) ?? 0))} s="يوم" />
+      <Kpi i={3} icon="shield" c="#00253e" l="جاهز للصرف" v={appr.length} s="معتمد بانتظار الإحالة" /></div>
 
-    <div className="grid g2 stg" style={{ marginTop: 18, alignItems: 'start' }}>
-      <div className="card apstep" style={{ '--c': '#0f446c' }}>
-        <div className="stephd"><span className="stn">1</span><div><h3>اعتماد ترشيحات المبادر</h3><div className="muted small">تصلك مباشرة من المديريات العامة. اعتمدها أو أعدها بسبب.</div></div><span className="lc num">{wait.length}</span></div>
-        <div className="tw">{wait.length ? <table><thead><tr><th><input type="checkbox" checked={all1} onChange={(e) => setP1(e.target.checked ? Object.fromEntries(wait.map((n) => [n.id, true])) : {})} /></th><th>الموظف</th><th>الجهة</th><th>المبلغ</th><th>منذ</th><th /></tr></thead><tbody>
-          {wait.map((n) => <tr key={n.id}><td><input type="checkbox" checked={!!p1[n.id]} onChange={(e) => setP1({ ...p1, [n.id]: e.target.checked })} /></td><td>{n.emp_name}<div className="muted small">{n.initiative_title}</div></td><td className="small">{divName(n.division_id)}</td><td className="num"><b>{fmt(n.amount)}</b></td>
-            <td className={since(n) > 5 ? 'late' : ''}>{since(n) == null ? '—' : since(n) === 0 ? 'اليوم' : `${since(n)} يوم`}</td><td><button className="btn s o" onClick={() => setSel(n)}>فتح</button></td></tr>)}</tbody></table> : <div className="empty"><Icon n="check" size={24} />لا ترشيحات مبادر بانتظار اعتمادك.</div>}</div>
-        {wait.length > 0 && <div className="stepft"><span className="muted small">المحدد: {c1.length} · {fmt(tot(c1))} ر.ع</span><button className="btn g" disabled={busy || !c1.length} onClick={() => run(c1, 'approve', 'اعتماد الترشيحات المحددة', setP1)}><Icon n="check" size={16} />اعتماد المحدد</button></div>}
-      </div>
-
-      <div className="card apstep" style={{ '--c': '#aa7f67' }}>
-        <div className="stephd"><span className="stn">2</span><div><h3>الإحالة للصرف</h3><div className="muted small">كل ما اعتُمد: المبادر (من اعتمادك)، وخدمة المستفيدين والمبتكر (من التطوير والدراسات).</div></div><span className="lc num">{ready.length}</span></div>
-        <div className="flt" style={{ margin: '4px 0 8px' }}>
-          <select value={tf} onChange={(e) => { setTf(e.target.value); setP2({}) }}><option value="">كل المسارات</option>{Object.entries(TRACKS).map(([k, T]) => <option key={k} value={k}>{T.short}</option>)}</select>
-          <select value={qf} onChange={(e) => { setQf(+e.target.value); setP2({}) }}><option value={0}>السنة كاملة</option>{[1, 2, 3, 4].map((x) => <option key={x} value={x}>{periodName('service', x)}</option>)}</select></div>
-        <div className="tw">{ready.length ? <table><thead><tr><th><input type="checkbox" checked={all2} onChange={(e) => setP2(e.target.checked ? Object.fromEntries(ready.map((n) => [n.id, true])) : {})} /></th><th>الموظف</th><th>الجهة</th><th>المسار</th><th>المبلغ</th><th /></tr></thead><tbody>
-          {ready.map((n) => <tr key={n.id}><td><input type="checkbox" checked={!!p2[n.id]} onChange={(e) => setP2({ ...p2, [n.id]: e.target.checked })} /></td><td>{n.emp_name}</td><td className="small">{divName(n.division_id)}</td><td><Tk t={n.track} /></td><td className="num"><b>{fmt(n.amount)}</b></td><td><button className="btn s o" onClick={() => setSel(n)}>فتح</button></td></tr>)}</tbody></table> : <div className="empty"><Icon n="check" size={24} />لا حوافز معتمدة بانتظار الإحالة.</div>}</div>
-        <div className="stepft"><span className="muted small">المحدد: {c2.length} · {fmt(tot(c2))} ر.ع</span>
-          <button className="btn o" onClick={() => go('payroll')}><Icon n="download" size={16} />كشف الإحالة (Excel / طباعة)</button>
-          <button className="btn" disabled={busy || !c2.length} onClick={() => run(c2, 'to_pay', 'تصنيف الترشيحات المحددة «أُحيلت للصرف»', setP2)}><Icon n="coin" size={16} />إحالة المحدد للصرف</button></div>
-      </div>
+    <Sec t="اعتماد ترشيحات المبادر"><span className="muted small">تصلك مباشرة من المديريات العامة. اعتمدها أو افتح الترشيح لإعادته بسبب.</span></Sec>
+    <div className="card apstep" style={{ '--c': '#0f446c' }}>
+      <div className="tw">{list.length ? <table><thead><tr><th><input type="checkbox" checked={all} onChange={(e) => setPick(e.target.checked ? Object.fromEntries(list.map((n) => [n.id, true])) : {})} /></th><th>الموظف</th><th>المبادرة</th><th>الجهة</th><th>الدورة</th><th>المبلغ</th><th>منذ</th><th /></tr></thead><tbody>
+        {list.map((n) => <tr key={n.id}><td><input type="checkbox" checked={!!pick[n.id]} onChange={(e) => setPick({ ...pick, [n.id]: e.target.checked })} /></td><td>{n.emp_name}</td><td className="small">{n.initiative_title}</td><td className="small">{divName(n.division_id)}</td><td className="small">{['', 'الربع الأول', 'الربع الثاني', 'الربع الثالث', 'الربع الرابع'][n.period]}</td><td className="num"><b>{fmt(n.amount)}</b></td>
+          <td className={since(n) > 5 ? 'late' : ''}>{since(n) == null ? '—' : since(n) === 0 ? 'اليوم' : `${since(n)} يوم`}</td><td><button className="btn s o" onClick={() => setSel(n)}>فتح</button></td></tr>)}</tbody></table> : <div className="empty"><Icon n="check" size={24} />لا ترشيحات مبادر بانتظار اعتمادك.</div>}</div>
+      {list.length > 0 && <div className="stepft"><span className="muted small">المحدد: {chosen.length} · <b className="num"><CountUp value={total} /></b> ر.ع</span><button className="btn g" disabled={busy || !chosen.length} onClick={approve}><Icon n="check" size={16} />اعتماد المحدد</button></div>}
     </div>
 
-    <div className="card apstep" style={{ '--c': '#00253e', marginTop: 14 }}>
-      <div className="stephd"><span className="stn">3</span><div><h3>تأكيد الإيداع وتسجيل «مكرَّم»</h3><div className="muted small">بعد إيداع المبلغ في حساب الموظف، سجّل ذلك هنا فتتحول حالته إلى «مكرَّم» ويظهر في المؤشرات وصفحة مدير جهته.</div></div><span className="lc num">{sent.length}</span></div>
-      <div className="tw">{sent.length ? <table><thead><tr><th><input type="checkbox" checked={all3} onChange={(e) => setP3(e.target.checked ? Object.fromEntries(sent.map((n) => [n.id, true])) : {})} /></th><th>الموظف</th><th>الجهة</th><th>المسار</th><th>الدورة</th><th>المبلغ</th><th>أُحيل في</th></tr></thead><tbody>
-        {sent.map((n) => <tr key={n.id}><td><input type="checkbox" checked={!!p3[n.id]} onChange={(e) => setP3({ ...p3, [n.id]: e.target.checked })} /></td><td>{n.emp_name}</td><td className="small">{divName(n.division_id)}</td><td><Tk t={n.track} /></td><td className="small">{n.rank ? `المركز ${n.rank} · ` : ''}{periodName(n.track, n.period)}</td><td className="num"><b>{fmt(n.amount)}</b></td><td className="small">{fdate(n.paid_on)}</td></tr>)}</tbody></table> : <div className="empty"><Icon n="check" size={24} />لا حوافز بانتظار تأكيد الإيداع.</div>}</div>
-      <div className="stepft"><span className="muted small">المحدد: {c3.length} · {fmt(tot(c3))} ر.ع · مكرَّم حتى الآن: {done.length}</span>
-        <label className="small" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>تاريخ الإيداع <input type="date" value={dd} onChange={(e) => setDd(e.target.value)} /></label>
-        <button className="btn g" disabled={busy || !c3.length} onClick={() => run(c3, 'honor', 'تأكيد إيداع المبالغ وتسجيل المكرَّمين', setP3, dd)}><Icon n="trophy" size={16} />تأكيد الإيداع — مكرَّم</button></div>
-    </div>
-
-    <Sec t="استهلاك المخصصات"><button className="btn s o" onClick={() => go('budget')}>التفاصيل الكاملة</button></Sec>
-    <div className="card">{top.length ? top.map((r) => { const used = r.q1 + r.q2 + r.q3 + r.q4; const pct = r.allocation ? Math.min(100, (used / r.allocation) * 100) : 0
-      return <div className="ur" key={r.division_id}><span className="un">{r.division_name}</span><span className="ub"><i style={{ width: `${pct}%` }} /></span><span className="num uv">{fmt(used)} / {fmt(r.allocation)}</span></div> }) : <span className="muted">أدخل العدد المعتمد وأعداد التقسيمات لتظهر المخصصات.</span>}</div>
+    <Sec t="بعد الاعتماد"><span className="muted small">الإحالة للصرف وتأكيد الإيداع في شاشة «الصرف»</span></Sec>
+    <Pipeline active="" onPick={() => go('payroll')} stages={[
+      { k: 'approved', l: 'معتمد بانتظار الإحالة', n: appr.length, sum: sm(appr), icon: 'check', c: '#43b987' },
+      { k: 'to_pay', l: 'أُحيل للصرف', n: sent.length, sum: sm(sent), icon: 'coin', c: '#aa7f67' },
+      { k: 'honored', l: 'مكرَّم', n: done.length, sum: sm(done), icon: 'trophy', c: '#00253e' }]} />
+    <div className="tasks stg" style={{ marginTop: 12 }}>
+      <Task n={appr.length} label="معتمدة بانتظار الإحالة للصرف" icon="coin" onClick={() => go('payroll')} />
+      <Task n={sent.length} label="أُحيلت وبانتظار تأكيد الإيداع" icon="trophy" onClick={() => go('payroll')} /></div>
     {sel && <NomModal nom={sel} onClose={() => setSel(null)} />}
   </>
 }

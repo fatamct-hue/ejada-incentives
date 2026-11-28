@@ -65,3 +65,10 @@ export function useGlobalFx() {
     return () => { document.removeEventListener('click', click); document.removeEventListener('mousemove', move); document.removeEventListener('mouseleave', leave, true); window.removeEventListener('scroll', scroll) }
   }, [])
 }
+
+// ختم «تم» الاحتفالي عند اعتماد/إحالة/تكريم
+export function stamp(text = 'تم') {
+  if (reduce() || typeof document === 'undefined') return
+  const el = document.createElement('div'); el.className = 'stamp'; el.textContent = text
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1300)
+}

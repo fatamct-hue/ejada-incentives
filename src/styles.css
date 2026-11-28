@@ -640,3 +640,27 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 3px rgba(0,13
 .ur .ub i,.mbar i{transform-origin:right;animation:draw .9s var(--ease) both}
 @media (hover:none){.card.lift{transform:none!important}}
 @media (prefers-reduced-motion:reduce){.page>*,.sec h2::after,.pill,.empty .ic,.bdot,.ripple{animation:none}}
+
+/* ============ خط سير المال والختم ============ */
+.pipe{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center;padding:6px 0}
+.pstage{display:flex;align-items:center}
+.pnode{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:170px;padding:14px 16px;border:0;border-radius:18px;background:#fff;box-shadow:var(--shadow);cursor:pointer;font:inherit;position:relative;transition:transform .25s var(--ease),box-shadow .25s;animation:rise .5s var(--ease) both;animation-delay:calc(var(--i)*.1s)}
+.pnode:hover{transform:translateY(-4px)}.pnode.on{box-shadow:0 0 0 2px var(--c),0 10px 24px color-mix(in srgb,var(--c) 30%,transparent)}
+.pnode .pic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff}
+.pnode:hover .pic{animation:spin3d .8s var(--ease)}
+@keyframes spin3d{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+.pnode b{font-size:30px;line-height:1;color:var(--c)}.pnode .pl{font-size:13px;color:#4f6470}.pnode .ps{font-size:12px;color:var(--c);font-weight:700}
+.pflow{display:flex;gap:6px;width:70px;justify-content:center}
+.pflow i{width:8px;height:8px;border-radius:50%;background:var(--teal);opacity:.25;animation:flowdot 1.5s ease-in-out infinite}
+.pflow i:nth-child(2){animation-delay:.25s}.pflow i:nth-child(3){animation-delay:.5s}
+@keyframes flowdot{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.25)}}
+@media (max-width:720px){.pflow{width:100%;transform:rotate(90deg);height:22px;margin:4px 0}.pstage{flex-direction:column;width:100%}.pnode{width:100%}}
+.stamp{position:fixed;inset:0;margin:auto;width:max-content;height:max-content;z-index:95;pointer-events:none;font-family:var(--fd);font-size:46px;color:var(--green);border:5px solid var(--green);border-radius:16px;padding:6px 28px;background:rgba(255,255,255,.9);transform:rotate(-8deg);animation:stampin 1.25s var(--ease) forwards}
+@keyframes stampin{0%{opacity:0;transform:scale(2.4) rotate(-14deg)}22%{opacity:1;transform:scale(1) rotate(-8deg)}78%{opacity:1}100%{opacity:0;transform:scale(1.05) rotate(-8deg)}}
+.kpi .kic .ic{transition:transform .5s var(--ease)}.kpi:hover .kic .ic{transform:rotateY(360deg)}
+@media (prefers-reduced-motion:reduce){.pflow i,.pnode,.stamp{animation:none}}
+
+.budring{display:flex;gap:16px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.budring>div:nth-child(2){flex:1;min-width:200px}
+.bmini{display:flex;gap:6px;align-items:flex-end;height:56px}.bmini span{width:14px;height:100%;border-radius:6px;background:#e4e8ea;display:flex;align-items:flex-end;overflow:hidden}
+.bmini i{width:100%;background:linear-gradient(0deg,var(--sand),var(--sand-a));border-radius:6px;animation:grow .9s var(--ease) both;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(0)}}

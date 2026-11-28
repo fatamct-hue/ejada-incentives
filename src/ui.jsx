@@ -47,3 +47,11 @@ export function Ring({ value = 0, max = 1, size = 76, color = '#00827a', childre
   const R = 30, C = 2 * Math.PI * R, p = Math.max(0, Math.min(1, max ? value / max : 0))
   return <span className="ring" style={{ width: size, height: size }}><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r={R} className="rbg" /><circle cx="38" cy="38" r={R} className="rfg" stroke={color} strokeDasharray={`${p * C} ${C}`} /></svg><b className="num">{children}</b></span>
 }
+
+// خط سير المال: معتمد ← أُحيل للصرف ← مكرَّم، مع تدفّق متحرك
+export function Pipeline({ stages, active, onPick }) {
+  return <div className="pipe">{stages.map((s, i) => <div className="pstage" key={s.k}>
+    <button className={`pnode ${active === s.k ? 'on' : ''}`} style={{ '--c': s.c, '--i': i }} onClick={() => onPick && onPick(s.k)}>
+      <span className="pic"><Icon n={s.icon} size={22} /></span><b className="num"><CountUp value={s.n} /></b><span className="pl">{s.l}</span>{s.sum != null && <span className="ps num">{s.sum} ر.ع</span>}</button>
+    {i < stages.length - 1 && <span className="pflow" aria-hidden="true"><i /><i /><i /></span>}</div>)}</div>
+}
