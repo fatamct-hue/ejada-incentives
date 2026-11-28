@@ -664,3 +664,15 @@ input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 3px rgba(0,13
 .bmini{display:flex;gap:6px;align-items:flex-end;height:56px}.bmini span{width:14px;height:100%;border-radius:6px;background:#e4e8ea;display:flex;align-items:flex-end;overflow:hidden}
 .bmini i{width:100%;background:linear-gradient(0deg,var(--sand),var(--sand-a));border-radius:6px;animation:grow .9s var(--ease) both;transform-origin:bottom}
 @keyframes grow{from{transform:scaleY(0)}}
+
+/* ============ الصرف لكل مديرية ============ */
+.dspend{margin-top:14px}.dsh{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.dsh>div:last-child{flex:1;min-width:220px}.dsh h3{margin:0}
+.dsum{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#4f6470}.dsum b{font-size:18px;color:var(--navy)}
+.dk{display:inline-block;width:12px;height:12px;border-radius:4px}
+.dsrows{max-height:440px;overflow:auto;padding-inline-end:4px}
+.dsr{display:grid;grid-template-columns:minmax(150px,230px) 1fr minmax(120px,150px);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f3}.dsr:last-child{border:0}
+.dsn{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsb{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#eef1f3}
+.dsb i{display:block;height:100%;transform-origin:right;animation:draw .9s var(--ease) both}.dsb i:nth-child(2){animation-delay:.12s}.dsb i:nth-child(3){animation-delay:.24s}
+.dsv{font-size:13px;text-align:end}.dsv small{display:block;color:var(--grey);font-size:11.5px}
+@media (max-width:720px){.dsr{grid-template-columns:1fr;gap:4px}.dsv{text-align:start}}
