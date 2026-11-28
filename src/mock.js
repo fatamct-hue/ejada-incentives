@@ -39,6 +39,20 @@ const db = {
     mkNom({ track: 'innovator', period: 1, rank: 1, division_id: 'd2', emp_no: '1003', status: 'review', amount: 500, idea_title: 'نظام تنبيه ذكي', idea_no: 'NB-102', approved_on: '2026-06-10' }),
   ],
 }
+// بيانات إضافية للعرض: أرباع وحالات ومكرَّمون في كل المسارات
+{
+  const fn = ['سعيد', 'حمد', 'ليلى', 'راشد', 'نورة', 'سلطان', 'آمنة', 'بدر', 'سلمى', 'علي', 'زينب', 'خلفان', 'أحمد', 'فاطمة']; const fam = ['الشكيلي', 'العامري', 'الريامي', 'الفارسي', 'الجابري', 'المقبالي', 'البوسعيدي']
+  divs.forEach((d, i) => { for (let k = 0; k < 4; k++) employees.push({ emp_no: String(2000 + i * 4 + k), name: `${fn[(i * 4 + k) % 14]} ${fam[(i + k) % 7]}`, title: 'أخصائي', division_id: d.id }) })
+  const has = (t, p, d) => db.nominations.some((n) => n.track === t && n.period === p && n.division_id === d)
+  const cyc3 = { 1: ['honored', 'honored', 'to_pay', 'approved', 'honored', 'to_pay'], 2: ['honored', 'to_pay', 'honored', 'approved', 'honored', 'review'], 3: ['honored', 'honored', 'honored', 'to_pay', 'approved', 'review'], 4: ['review', 'approved', 'review', 'needs_info', 'review', 'approved'] }
+  const iq = { 1: ['honored', 'to_pay', 'approved', 'honored', 'approved', 'to_pay', 'honored'], 2: ['honored', 'approved', 'to_pay', 'review', 'honored', 'review', 'approved'], 3: ['to_pay', 'honored', 'review', 'approved', 'honored', 'approved', 'honored'], 4: ['review', 'approved', 'review', 'review', 'approved', 'review', 'review'] }
+  const dt = (q, st) => ({ submitted_at: `2026-${String(q * 3 + 1 > 12 ? 11 : q * 3 + 1).padStart(2, '0')}-05T08:00:00Z`, paid_on: ['to_pay', 'honored'].includes(st) ? `2026-${String(Math.min(12, q * 3 + 1)).padStart(2, '0')}-14` : null, honored_on: st === 'honored' ? `2026-${String(Math.min(12, q * 3 + 1)).padStart(2, '0')}-28` : null })
+  for (let q = 1; q <= 4; q++) divs.forEach((d, i) => {
+    if (d.is_service && !has('service', q, d.id) && i < 6) { const st = cyc3[q][i]; db.nominations.push(mkNom({ track: 'service', period: q, division_id: d.id, emp_no: String(2000 + i * 4), status: st, total: 78 + ((i * 7 + q * 3) % 18), scores: score(8), amount: 300, ...dt(q, st) })) }
+    if (!d.counted_in_parent && !has('initiator', q, d.id)) { const st = iq[q][i]; db.nominations.push(mkNom({ track: 'initiator', period: q, division_id: d.id, emp_no: String(2001 + i * 4), status: st, initiative_title: ['لوحة متابعة الأداء', 'الأرشفة الرقمية', 'تبسيط النماذج', 'مركز الاستفسارات', 'قاعدة المعرفة', 'نظام تتبع الملاحظات', 'الشباك الواحد'][(i + q) % 7], amount: 80 + ((i * 3 + q) % 8) * 30, total: 80 + ((i + q) % 15), ...dt(q, st) })) }
+  })
+  ;[[2, 1, 'honored', 'نظام تنبيه ذكي لاستحقاق المعاملات', 'NB-102', 2], [1, 2, 'to_pay', 'مساعد ذكي للمراجعين', 'NB-141', 2], [4, 3, 'approved', 'أتمتة مطابقة الإحداثيات', 'NB-127', 2]].forEach(([di, rk, st, idea, no, per]) => { if (!db.nominations.some((n) => n.track === 'innovator' && n.period === per && n.rank === rk)) db.nominations.push(mkNom({ track: 'innovator', period: per, rank: rk, division_id: divs[di].id, emp_no: String(2002 + di * 4), status: st, amount: [0, 500, 400, 300][rk], idea_title: idea, idea_no: no, approved_on: '2026-10-10', ...dt(per * 2, st) })) })
+}
 const role = new URLSearchParams(location.search).get('role') || 'ejada'
 const me = () => { const p = db.profiles.find((x) => x.email === role + '@demo') || db.profiles[0]; const dv = new URLSearchParams(location.search).get('div'); return p.role === 'dg' && dv ? { ...p, division_id: dv } : p }
 const alloc = (year) => { const ys = db.year_settings.find((y) => y.year === year); if (!ys?.approved_headcount) return []

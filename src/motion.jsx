@@ -28,3 +28,16 @@ export function useInView() {
   }, [])
   return [ref, on]
 }
+
+// انفجار احتفالي قصير (يُستعمل عند تسجيل التكريم أو الإحالة)
+export function burst() {
+  if (reduce() || typeof document === 'undefined') return
+  const cols = ['#4ad6ed', '#43b987', '#aa7f67', '#d9a441', '#00827a']
+  const box = document.createElement('div'); box.className = 'burst'
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('i'); const a = (i / 28) * Math.PI * 2; const d = 90 + Math.random() * 110
+    p.style.setProperty('--x', `${Math.cos(a) * d}px`); p.style.setProperty('--y', `${Math.sin(a) * d - 40}px`); p.style.setProperty('--r', `${Math.random() * 540 - 270}deg`)
+    p.style.background = cols[i % cols.length]; box.appendChild(p)
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 1400)
+}
