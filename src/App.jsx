@@ -16,18 +16,18 @@ import Reports from './screens/Reports'
 import Settings from './screens/Settings'
 import Criteria from './screens/Criteria'
 import Employees from './screens/Employees'
-import Payroll from './screens/Payroll'
+import Payout from './screens/Payout'
 
 const NAV = [
-  ['home', 'home', { dg: 'الرئيسية', ejada: 'المؤشرات', dev: 'الاعتماد', admin_fin: 'الاعتماد والصرف' }],
+  ['home', 'home', { dg: 'الرئيسية', ejada: 'المؤشرات', dev: 'الاعتماد', admin_fin: 'الاعتماد' }],
   ['service', 'service', { dg: 'استمارة خدمة المستفيدين' }],
   ['initiator', 'spark', { dg: 'استمارة المبادر' }],
   ['review', 'review', { ejada: 'متابعة الترشيحات' }],
-  ['payroll', 'coin', { admin_fin: 'كشف الإحالة للصرف' }],
-  ['innovator', 'bulb', { ejada: 'نتائج المبتكر' }],
-  ['budget', 'coin', { ejada: 'الميزانية', admin_fin: 'الميزانية والمخصصات' }],
-  ['employees', 'users', { admin_fin: 'سجل الموظفين' }],
-  ['criteria', 'form', { dev: 'معايير التقييم', admin_fin: 'معايير التقييم' }],
+  ['payroll', 'coin', { admin_fin: 'الصرف' }],
+  ['innovator', 'bulb', { dev: 'نتائج المبتكر' }],
+  ['budget', 'coin', { ejada: 'الميزانية', admin_fin: 'الميزانية' }],
+  ['employees', 'users', { admin_fin: 'إضافة الموظفين' }],
+  ['criteria', 'form', { dev: 'تعديل معايير التقييم', admin_fin: 'تعديل معايير التقييم' }],
   ['reports', 'report', { ejada: 'التقارير والتكريم' }],
   ['settings', 'gear', { ejada: 'الإعدادات' }],
 ]
@@ -81,8 +81,8 @@ function Shell() {
   const go = (p) => { location.hash = p; setOpen(false) }
   const cur = nav.find((n) => n[0] === page && !n[4]) || nav[0]
   const yrN = noms.filter((n) => n.year === year)
-  const bell = { dg: yrN.filter((n) => n.status === 'needs_info').length, ejada: yrN.filter((n) => n.status === 'to_pay').length + pendReq,
-    dev: yrN.filter((n) => n.status === 'review' && n.track !== 'initiator').length, admin_fin: yrN.filter((n) => (n.track === 'initiator' && n.status === 'review') || n.status === 'approved').length }[me.role] || 0
+  const bell = { dg: yrN.filter((n) => n.status === 'needs_info').length, ejada: pendReq,
+    dev: yrN.filter((n) => n.status === 'review' && n.track !== 'initiator').length, admin_fin: yrN.filter((n) => (n.track === 'initiator' && n.status === 'review') || n.status === 'approved' || n.status === 'to_pay').length }[me.role] || 0
   const bellTo = me.role === 'ejada' ? (pendReq ? 'settings' : 'review') : 'home'
   useEffect(() => {
     const el = document.querySelector('.main'); if (!el) return; let raf
@@ -92,7 +92,7 @@ function Shell() {
   useEffect(() => { const h = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPal((x) => !x) } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) }, [])
   useEffect(() => { document.title = `${cur[1]} · منصة حوافز الإجادة المؤسسية` }, [cur[1]])
   const initials = (me.full_name || '؟').trim().split(/\s+/).map((w) => w.replace(/^ال/, '')).filter(Boolean).slice(0, 2).map((w) => w[0]).join('')
-  const S = { home: { dg: MyHome, ejada: CommandHome, dev: ApprovalHome, admin_fin: FinanceHome }[me.role], service: Form, initiator: Form, innovator: Innovator, review: Review, budget: Budget, reports: Reports, settings: Settings, criteria: Criteria, employees: Employees, payroll: Payroll }[cur[0]]
+  const S = { home: { dg: MyHome, ejada: CommandHome, dev: ApprovalHome, admin_fin: FinanceHome }[me.role], service: Form, initiator: Form, innovator: Innovator, review: Review, budget: Budget, reports: Reports, settings: Settings, criteria: Criteria, employees: Employees, payroll: Payout }[cur[0]]
   return <div className="app">
     {pal && <Palette items={nav.filter((n) => !n[4])} go={go} onClose={() => setPal(false)} />}
     {open && <div className="scrim" onClick={() => setOpen(false)} />}

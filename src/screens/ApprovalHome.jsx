@@ -30,7 +30,7 @@ export default function ApprovalHome({ go }) {
     <div className="card tw"><table className="matrix"><thead><tr><th>الجهة</th>{[1, 2, 3, 4].map((q) => <th key={q}>{periodName('service', q)}</th>)}</tr></thead><tbody>
       {svcDivs.map((d) => <tr key={d.id}><td>{d.name}</td>{[1, 2, 3, 4].map((q) => { const w = won(d, q), p = pend(d, q)
         return <td key={q}>{w ? <span className="cell win" title={w.emp_name}><Icon n="trophy" size={14} />{w.emp_name}</span> : p ? <span className="cell pend"><Icon n="clock" size={14} />بانتظار</span> : <span className="cell none">—</span>}</td> })}</tr>)}</tbody></table></div>
-    <Sec t="المبتكر — النتائج (يُدخلها فريق الإجادة من منصة نبتكر)" /><div className="grid g3 stg">{[1, 2].flatMap((h) => [1, 2, 3].map((r) => ({ h, r }))).map(({ h, r }, i) => { const n = inv.find((x) => x.period === h && x.rank === r)
+    <Sec t="المبتكر — النتائج"><button className="btn s t" onClick={() => go('innovator')}><Icon n="plus" size={15} />إدخال نتيجة من «نبتكر»</button></Sec><div className="grid g3 stg">{[1, 2].flatMap((h) => [1, 2, 3].map((r) => ({ h, r }))).map(({ h, r }, i) => { const n = inv.find((x) => x.period === h && x.rank === r)
       return <div key={`${h}-${r}`} className="card lift" style={{ '--i': i }}><div className="muted small">{periodName('innovator', h)} · المركز {r}</div>{n ? <><b>{n.emp_name}</b><div className="muted small">{n.idea_title}</div><Pill s={n.status} /></> : <span className="muted">لم تُدخل بعد</span>}</div> })}</div>
     {sel && <NomModal nom={sel} onClose={() => setSel(null)} />}
   </>

@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx'
 import { sb } from '../supabase'
 import { useApp, Kpi, Sec, fmt, shortName } from '../lib'
 import Icon from '../Icon'
+import { Ring } from '../ui'
 
 export default function Budget() {
   const { me, year, ys, rpc, say, dyears } = useApp()
@@ -34,7 +35,11 @@ export default function Budget() {
       <Sec t="مخصص المبادر" /><div className="grid g4 stg"><Kpi i={0} icon="check" c="#43b987" l="المعتمد" v={fmt(used)} /><Kpi i={1} icon="download" c="#aa7f67" l="المحال للصرف" v={fmt(r.paid)} /><Kpi i={2} icon="clock" c="#0f446c" l="بانتظار الإحالة للصرف" v={fmt(r.unpaid)} /><Kpi i={3} icon="shield" c="#00253e" l="الرصيد" v={fmt(r.balance)} /></div>
     </>
   }
+  const usedAll = rows.reduce((a, r) => a + Number(r.q1 || 0) + Number(r.q2 || 0) + Number(r.q3 || 0) + Number(r.q4 || 0), 0)
   return <>
+    {me.role !== 'dg' && rows.length > 0 && <div className="card budring"><Ring size={92} value={usedAll} max={tot('allocation') || 1} color="#aa7f67">{Math.round((usedAll / (tot('allocation') || 1)) * 100)}%</Ring>
+      <div><b>استهلاك مخصصات المبادر</b><div className="muted small">المعتمد {fmt(usedAll)} من {fmt(tot('allocation'))} ر.ع · المحال للصرف {fmt(tot('paid'))} ر.ع</div></div>
+      <div className="bmini">{[...rows].sort((a, b) => b.allocation - a.allocation).slice(0, 5).map((r) => { const u = Number(r.q1) + Number(r.q2) + Number(r.q3) + Number(r.q4); return <span key={r.division_id} title={`${r.division_name}: ${fmt(u)} / ${fmt(r.allocation)}`}><i style={{ height: `${Math.min(100, (u / (r.allocation || 1)) * 100)}%` }} /></span> })}</div></div>}
     {sum && <><div className="grid stg bsum"><Kpi i={0} icon="coin" c="#00253e" l="إجمالي حوافز الوزارة" v={fmt(sum.total_pool)} s={`${fmt(sum.approved_headcount)} موظفاً × ${fmt(ys?.rate_per_employee)} ر.ع`} />
       <Kpi i={1} icon="service" c="#0f446c" l="خدمة المستفيدين" v={fmt(sum.service_total)} s="ر.ع" /><Kpi i={2} icon="bulb" c="#aa7f67" l="المبتكر" v={fmt(sum.innovator_total)} s="ر.ع" />
       <Kpi i={3} icon="spark" c="#00827a" l="المتبقي للمبادر" v={fmt(sum.remaining)} s="ر.ع" /><Kpi i={4} icon="users" c="#43b987" l="قيمة الموظف الواحد" v={fmt(sum.per_employee)} s="ر.ع للمبادر" /></div>
