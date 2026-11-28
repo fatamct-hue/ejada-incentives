@@ -42,8 +42,8 @@ export default function Employees() {
   const exp = () => { const ws = XLSX.utils.json_to_sheet(list.filter((e) => !e.is_demo).map((e) => ({ 'الرقم الوظيفي': e.emp_no, 'الاسم': e.name, 'المسمى الوظيفي': e.title, 'التقسيم': divisions.find((d) => d.id === e.division_id)?.name }))); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'الموظفون'); XLSX.writeFile(wb, 'employees.xlsx') }
   const divRows = divisions.filter((d) => d.active && !d.counted_in_parent)
   return <>
-    <div className="grid g4 stg"><Kpi i={0} icon="users" c="#00827a" l="الموظفون في السجل" v={fmt(real.length)} /><Kpi i={1} icon="unit" c="#0f446c" l="العدد المعتمد للتقسيمات" v={fmt(divRows.reduce((s, d) => s + hc(d.id), 0))} />
-      <Kpi i={2} icon="check" c="#43b987" l="تقسيمات مكتملة" v={divRows.filter((d) => counts[d.id] >= hc(d.id) && hc(d.id) > 0).length} s={`من ${divRows.length}`} /><Kpi i={3} icon="alert" c="#aa7f67" l="سجلات تجريبية" v={demoN} s="تُحذف قبل التفعيل" /></div>
+    <div className="grid g3 stg"><Kpi i={0} icon="users" c="#00827a" l="الموظفون في السجل" v={fmt(real.length)} /><Kpi i={1} icon="unit" c="#0f446c" l="العدد المعتمد للتقسيمات" v={fmt(divRows.reduce((s, d) => s + hc(d.id), 0))} />
+      <Kpi i={2} icon="check" c="#43b987" l="تقسيمات مكتملة" v={divRows.filter((d) => counts[d.id] >= hc(d.id) && hc(d.id) > 0).length} s={`من ${divRows.length}`} /></div>
     <Sec t="استيراد من Excel"><button className="btn o s" onClick={exp} disabled={!real.length}><Icon n="download" size={15} />تصدير السجل</button></Sec>
     <div className="card"><div className="muted small" style={{ marginBottom: 8 }}>الأعمدة: <b>الرقم الوظيفي، الاسم، المسمى الوظيفي، التقسيم</b>. اسم التقسيم يقبل صيغة «بمحافظة مسقط» أو «(مسقط)». الرقم المكرر يُحدَّث ولا يُكرَّر.</div>
       <label className="btn t" style={{ cursor: 'pointer' }}><Icon n="upload" size={18} />اختيار ملف Excel<input type="file" accept=".xlsx,.xls,.csv" onChange={onFile} style={{ display: 'none' }} /></label>
