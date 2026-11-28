@@ -41,3 +41,27 @@ export function burst() {
   }
   document.body.appendChild(box); setTimeout(() => box.remove(), 1400)
 }
+
+// مؤثرات عامة: تموّج الأزرار، وميل البطاقات مع المؤشر، وتتبّع التمرير
+export function useGlobalFx() {
+  useEffect(() => {
+    if (reduce()) return
+    const click = (e) => {
+      const b = e.target.closest?.('.btn'); if (!b) return
+      const r = b.getBoundingClientRect(); const d = Math.max(r.width, r.height) * 1.6; const s = document.createElement('span'); s.className = 'ripple'
+      s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`; b.appendChild(s); setTimeout(() => s.remove(), 650)
+    }
+    const hover = matchMedia('(hover: hover)').matches
+    const move = (e) => {
+      const c = e.target.closest?.('.card.lift'); if (!c) return
+      const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5
+      c.style.transform = `perspective(800px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg) translateY(-3px)`
+    }
+    const leave = (e) => { if (e.target.classList?.contains('lift')) e.target.style.transform = '' }
+    const scroll = () => { const h = document.documentElement; document.documentElement.style.setProperty('--sp', `${Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))}`) }
+    document.addEventListener('click', click)
+    if (hover) { document.addEventListener('mousemove', move); document.addEventListener('mouseleave', leave, true) }
+    window.addEventListener('scroll', scroll, { passive: true }); scroll()
+    return () => { document.removeEventListener('click', click); document.removeEventListener('mousemove', move); document.removeEventListener('mouseleave', leave, true); window.removeEventListener('scroll', scroll) }
+  }, [])
+}

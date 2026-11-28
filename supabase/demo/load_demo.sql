@@ -112,7 +112,7 @@ begin
     ('approve', case when n.track = 'initiator' then 'جهة اعتماد المبادر والصرف' else 'جهة اعتماد خدمة المستفيدين والمبتكر' end, case when n.track = 'initiator' then 'admin_fin' else 'dev' end, 'review', 'approved', interval '5 days', n.status in ('approved','to_pay','paid','honored')),
     ('to_pay', 'جهة اعتماد المبادر والصرف', 'admin_fin', 'approved', 'to_pay', interval '8 days', n.status in ('to_pay','paid','honored')),
     ('pay', 'جهة اعتماد المبادر والصرف', 'admin_fin', 'to_pay', 'paid', interval '12 days', n.status in ('paid','honored')),
-    ('honor', 'فريق الإجادة المؤسسية', 'ejada', 'paid', 'honored', interval '20 days', n.status = 'honored')
+    ('honor', 'جهة اعتماد المبادر والصرف', 'admin_fin', 'paid', 'honored', interval '20 days', n.status = 'honored')
   ) s (act, who, rl, f, t, dly, ok)
   where n.is_demo and s.ok;
 

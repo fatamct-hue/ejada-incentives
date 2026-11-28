@@ -110,7 +110,7 @@ begin
     ('submit', 'مدير عام (تجريبي)', 'dg', 'draft', 'review', interval '0', n.status <> 'draft' and n.track <> 'innovator'),
     ('approve', case when n.track = 'initiator' then 'جهة اعتماد المبادر والصرف' else 'جهة اعتماد خدمة المستفيدين والمبتكر' end, case when n.track = 'initiator' then 'admin_fin' else 'dev' end, 'review', 'approved', interval '4 days', n.status in ('approved','to_pay','honored')),
     ('to_pay', 'جهة اعتماد المبادر والصرف', 'admin_fin', 'approved', 'to_pay', interval '9 days', n.status in ('to_pay','honored')),
-    ('honor', 'فريق الإجادة المؤسسية', 'ejada', 'to_pay', 'honored', interval '17 days', n.status = 'honored')
+    ('honor', 'جهة اعتماد المبادر والصرف', 'admin_fin', 'to_pay', 'honored', interval '17 days', n.status = 'honored')
   ) s (act, who, rl, f, t, dly, ok)
   where n.is_demo and s.ok and not exists (select 1 from nomination_events ev where ev.nomination_id = n.id and ev.action = s.act);
 

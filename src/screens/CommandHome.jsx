@@ -24,7 +24,7 @@ export default function CommandHome({ go }) {
   const rank = divisions.filter((d) => !d.counted_in_parent).map((d) => ({ d, n: all.filter((n) => n.division_id === d.id && APPROVED.includes(n.status)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 6)
   const hon = all.filter((n) => n.status === 'honored')
   const lastHon = [...hon].sort((a, b) => String(b.honored_on || '').localeCompare(String(a.honored_on || ''))).slice(0, 6)
-  const tasks = [[toHonor, 'محالة للصرف بانتظار تسجيل التكريم', 'trophy', 'reports'], [pendReq, 'طلبات انضمام بانتظار الاعتماد', 'users', 'settings']]
+  const tasks = [[toHonor, 'محالة للصرف بانتظار إيداع الشؤون المالية', 'trophy', 'reports'], [pendReq, 'طلبات انضمام بانتظار الاعتماد', 'users', 'settings']]
   const open = cycles.filter((x) => x.year === year && x.is_open).length
   const mine = (t) => yr.filter((n) => n.track === t)
   const q4 = [1, 2, 3, 4]
@@ -49,7 +49,7 @@ export default function CommandHome({ go }) {
       <div className="card kpi halo" style={{ '--i': 0 }}><span className="kic"><Icon n="trophy" size={22} /></span><div className="l">إجمالي المكرَّمين</div><div className="v num"><CountUp value={hon.length} /></div><div className="s">{new Set(hon.map((n) => n.emp_no)).size} موظفاً</div></div>
       <Kpi i={1} icon="coin" c="#aa7f67" l="مبالغ التكريم" v={fmt(hon.reduce((s, n) => s + Number(n.amount || 0), 0))} s="ر.ع" />
       <Kpi i={2} icon="unit" c="#0f446c" l="جهات لها مكرَّم" v={new Set(hon.map((n) => n.division_id)).size} s={`من ${divisions.filter((d) => d.active && !d.counted_in_parent).length}`} />
-      <Kpi i={3} icon="clock" c="#00827a" l="بانتظار تسجيل التكريم" v={all.filter((n) => n.status === 'to_pay').length} s="أُحيلت للصرف" /></div>
+      <Kpi i={3} icon="clock" c="#00827a" l="بانتظار الإيداع" v={all.filter((n) => n.status === 'to_pay').length} s="أُحيلت للصرف" /></div>
     <div className="grid g2 stg" style={{ marginTop: 14 }}>
       <div className="card"><h3>المكرَّمون حسب الربع والمسار</h3><Bars labels={['ر1', 'ر2', 'ر3', 'ر4']} series={[{ c: TRACKS.service.c, v: q4.map((p) => hon.filter((n) => n.track === 'service' && n.period === p).length) }, { c: TRACKS.initiator.c, v: q4.map((p) => hon.filter((n) => n.track === 'initiator' && n.period === p).length) }, { c: TRACKS.innovator.c, v: q4.map((p) => hon.filter((n) => n.track === 'innovator' && Math.ceil(n.period * 2) === p).length) }]} />
         <div className="legend">{Object.values(TRACKS).map((T) => <span key={T.short}><i style={{ background: T.c }} />{T.short}</span>)}</div></div>
