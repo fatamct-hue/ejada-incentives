@@ -1,3 +1,4 @@
+// رمز الريال العماني الرسمي مرسوم من الرمز المعتمد
 // أيقونات خطية هندسية بزوايا مشطوفة، متناسقة مع هوية الوزارة
 const P = {
   home: 'M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10M10 19.5v-5h4v5',
@@ -31,7 +32,7 @@ const P = {
   cert: 'M5 4h14v12H5zM9 20l3-2 3 2v-4M8 8h8M8 11h5',
 }
 export default function Icon({ n, size = 20, stroke = 1.7, className = '', style }) {
-  if (n === 'coin') return <svg className={`ic ${className}`} style={style} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10.6" strokeWidth="1.3" /><text x="12" y="16.1" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="currentColor" stroke="none" style={{ fontFamily: 'var(--fd)', direction: 'ltr' }}>ر.ع</text></svg>
+  if (n === 'coin') return <svg className={`ic ${className}`} style={style} width={size} height={size} viewBox="0 3 24 18" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M24.00 11.92 L10.56 11.92 L9.85 11.12 L9.49 10.44 L9.52 9.92 L9.88 9.45 L10.35 9.19 L11.02 9.06 L11.62 9.11 L12.14 9.27 L13.39 10.00 L14.87 11.43 L15.84 7.74 L14.72 6.75 L13.57 6.10 L12.40 5.79 L11.49 5.86 L11.02 6.07 L10.45 6.54 L9.75 7.48 L9.26 8.36 L8.68 10.05 L8.48 11.92 L3.98 11.92 L2.52 14.39 L9.41 14.39 L10.48 15.72 L1.46 15.74 L0.00 18.21 L20.02 18.21 L21.48 15.74 L16.80 15.74 L15.50 15.33 L13.78 14.42 L22.54 14.39Z" /></svg>
   return <svg className={`ic ${className}`} style={style} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n] || P.spark} /></svg>
 }
 export const TRACK_ICON = { service: 'service', innovator: 'bulb', initiator: 'spark' }
