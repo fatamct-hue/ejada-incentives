@@ -527,3 +527,36 @@ html{scroll-behavior:smooth}
 .pal button{display:flex;gap:10px;align-items:center;padding:10px 12px;border:0;background:transparent;border-radius:10px;font:inherit;cursor:pointer;text-align:start;color:var(--navy)}
 .pal button.on{background:var(--teal-b)}
 @media (prefers-reduced-motion:reduce){.ring .rfg{animation:none}}
+
+/* ============ صقل: واجهة يومية فاتحة، جوال، رؤى ============ */
+.hero2,.hero2.rh{color:var(--navy);background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(255,255,255,.6));border:1px solid #fff;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.hero2::before{display:none}
+.hero2::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:7px;background:linear-gradient(var(--h2,#00827a),var(--h1,#0f446c))}
+.hero2 .orb{background:radial-gradient(circle,color-mix(in srgb,var(--h2,#00827a) 20%,transparent),transparent 65%);animation:none}
+.hero2 h2{color:var(--navy)}.hero2 p{color:#4f6470}
+.hero2 .rtag{background:color-mix(in srgb,var(--h2,#00827a) 12%,#fff);color:var(--h1,#0f446c);border-color:color-mix(in srgb,var(--h2,#00827a) 30%,#fff)}
+.hero2 .duties span{background:rgba(0,37,62,.05);color:#35546a}.hero2 .duties .ic{color:var(--h2,#00827a)}
+.hero2 .rstat{background:#fff;border-color:color-mix(in srgb,var(--h2,#00827a) 25%,#fff);color:#4f6470}.hero2 .rstat .rn{color:var(--h2,#00827a)}
+.hero2 .cube{color:var(--teal);background:#fff;border-color:color-mix(in srgb,var(--teal) 30%,#fff);box-shadow:0 8px 20px rgba(0,37,62,.08)}
+.budbanner{color:var(--navy);background:linear-gradient(135deg,#fff,rgba(255,255,255,.65));border:1px solid #fff;box-shadow:var(--shadow)}
+.budbanner::before{display:none}
+.budbanner .bl,.budbanner .bbar .small{color:#5b6b75}.budbanner .bv{color:var(--teal)}.budbanner .bv small{color:var(--navy)}
+.blim{background:var(--teal-b);color:var(--navy)}
+.insight{display:flex;gap:12px;align-items:center;margin-top:14px;padding:14px 18px;border-radius:16px;background:linear-gradient(90deg,var(--teal-b),rgba(255,255,255,.7));border:1px solid #fff;box-shadow:var(--shadow)}
+.insight>.ic{color:var(--green);flex:none}.insight b{font-size:15.5px}
+td.late{color:var(--danger);font-weight:700}
+.lhero{min-height:88vh}
+.lstats{display:flex;gap:30px;flex-wrap:wrap;margin-top:28px}
+.lstats div{display:flex;flex-direction:column}.lstats b{font-size:34px;color:var(--cyan);line-height:1.1}.lstats span{font-size:13px;color:#afc5d3}
+@media (max-width:720px){
+  .tw{max-height:none;overflow:visible}
+  .tw table:not(.matrix){display:block;min-width:0;width:100%}
+  .tw table:not(.matrix) thead,.tw table:not(.matrix) tfoot{display:none}
+  .tw table:not(.matrix) tbody{display:grid;gap:10px;padding:4px}
+  .tw table:not(.matrix) tr{display:block;background:#fff;border:1px solid #e3e8eb;border-radius:14px;padding:6px 12px}
+  .tw table:not(.matrix) td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0!important;padding:6px 0;text-align:end;min-height:0}
+  .tw table:not(.matrix) td::before{content:attr(data-label);color:var(--grey);font-size:12px;flex:none;text-align:start}
+  .tw table:not(.matrix) td[data-label=""]::before{display:none}
+  .tw table:not(.matrix) td:empty{display:none}
+  .lstats{gap:20px}.lstats b{font-size:28px}
+}

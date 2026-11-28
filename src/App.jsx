@@ -82,6 +82,11 @@ function Shell() {
   const bell = { dg: yrN.filter((n) => n.status === 'needs_info').length, ejada: yrN.filter((n) => n.status === 'to_pay').length + pendReq,
     dev: yrN.filter((n) => n.status === 'review' && n.track !== 'initiator').length, admin_fin: yrN.filter((n) => (n.track === 'initiator' && n.status === 'review') || n.status === 'approved').length }[me.role] || 0
   const bellTo = me.role === 'ejada' ? (pendReq ? 'settings' : 'review') : 'home'
+  useEffect(() => {
+    const el = document.querySelector('.main'); if (!el) return; let raf
+    const run = () => el.querySelectorAll('.tw table:not(.matrix)').forEach((t) => { const hs = [...t.querySelectorAll('thead th')].map((h) => h.textContent.trim()); t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => { const v = hs[i] || ''; if (td.dataset.label !== v) td.dataset.label = v })) })
+    const mo = new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(run) }); mo.observe(el, { childList: true, subtree: true }); run(); return () => mo.disconnect()
+  }, [])
   useEffect(() => { const h = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPal((x) => !x) } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h) }, [])
   useEffect(() => { document.title = `${cur[1]} · منصة حوافز الإجادة المؤسسية` }, [cur[1]])
   const initials = (me.full_name || '؟').trim().split(/\s+/).map((w) => w.replace(/^ال/, '')).filter(Boolean).slice(0, 2).map((w) => w[0]).join('')
