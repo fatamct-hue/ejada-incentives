@@ -31,6 +31,7 @@ const P = {
   cert: 'M5 4h14v12H5zM9 20l3-2 3 2v-4M8 8h8M8 11h5',
 }
 export default function Icon({ n, size = 20, stroke = 1.7, className = '', style }) {
+  if (n === 'coin') return <svg className={`ic ${className}`} style={style} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10.6" strokeWidth="1.3" /><text x="12" y="16.1" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="currentColor" stroke="none" style={{ fontFamily: 'var(--fd)', direction: 'ltr' }}>ر.ع</text></svg>
   return <svg className={`ic ${className}`} style={style} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n] || P.spark} /></svg>
 }
 export const TRACK_ICON = { service: 'service', innovator: 'bulb', initiator: 'spark' }

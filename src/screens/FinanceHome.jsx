@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useApp, Kpi, Sec, fmt } from '../lib'
 import Icon from '../Icon'
-import { RoleHero, Task, Pipeline } from '../ui'
+import { RoleHero } from '../ui'
 import { stamp, CountUp } from '../motion'
 import NomModal from './NomModal'
 
@@ -15,7 +15,6 @@ export default function FinanceHome({ go }) {
   const wait = yr.filter((n) => n.track === 'initiator' && n.status === 'review')
   const list = wait
   const chosen = list.filter((n) => pick[n.id]); const total = chosen.reduce((s, n) => s + Number(n.amount || 0), 0)
-  const appr = yr.filter((n) => n.status === 'approved'); const sent = yr.filter((n) => n.status === 'to_pay'); const done = yr.filter((n) => n.status === 'honored')
   const sm = (l) => fmt(l.reduce((s, n) => s + Number(n.amount || 0), 0))
   const approvedInit = yr.filter((n) => n.track === 'initiator' && ['approved', 'to_pay', 'honored'].includes(n.status))
   const approve = async () => {
@@ -28,11 +27,10 @@ export default function FinanceHome({ go }) {
   const all = list.length > 0 && list.every((n) => pick[n.id])
   return <>
     <RoleHero role="admin_fin" name={me.full_name} stat={[wait.length, wait.length === 1 ? 'ترشيح مبادر بانتظار اعتمادك' : 'ترشيحات مبادر بانتظار اعتمادك']} />
-    <div className="grid g4 stg" style={{ marginTop: 14 }}>
-      <Kpi i={0} icon="review" c="#0f446c" l="بانتظار اعتمادي" v={wait.length} s="ترشيح مبادر" />
+    <div className="grid g3 stg" style={{ marginTop: 14 }}>
+      <Kpi i={0} icon="coin" c="#0f446c" l="مبالغ بانتظار اعتمادك" v={fmt(wait.reduce((x, n) => x + Number(n.amount || 0), 0))} s="ر.ع" />
       <Kpi i={1} icon="check" c="#43b987" l="معتمد المبادر هذه السنة" v={approvedInit.length} s={`${sm(approvedInit)} ر.ع`} />
-      <Kpi i={2} icon="clock" c="#aa7f67" l="أقدم ترشيح منتظر" v={Math.max(0, ...wait.map((n) => since(n) ?? 0))} s="يوم" />
-      <Kpi i={3} icon="shield" c="#00253e" l="جاهز للصرف" v={appr.length} s="معتمد بانتظار الإحالة" /></div>
+      <Kpi i={2} icon="clock" c="#aa7f67" l="أقدم ترشيح منتظر" v={Math.max(0, ...wait.map((n) => since(n) ?? 0))} s="يوم" /></div>
 
     <Sec t="اعتماد ترشيحات المبادر"><span className="muted small">تصلك مباشرة من المديريات العامة. اعتمدها أو افتح الترشيح لإعادته بسبب.</span></Sec>
     <div className="card apstep" style={{ '--c': '#0f446c' }}>
@@ -42,14 +40,6 @@ export default function FinanceHome({ go }) {
       {list.length > 0 && <div className="stepft"><span className="muted small">المحدد: {chosen.length} · <b className="num"><CountUp value={total} /></b> ر.ع</span><button className="btn g" disabled={busy || !chosen.length} onClick={approve}><Icon n="check" size={16} />اعتماد المحدد</button></div>}
     </div>
 
-    <Sec t="بعد الاعتماد"><span className="muted small">الإحالة للصرف وتأكيد الإيداع في شاشة «الصرف»</span></Sec>
-    <Pipeline active="" onPick={() => go('payroll')} stages={[
-      { k: 'approved', l: 'معتمد بانتظار الإحالة', n: appr.length, sum: sm(appr), icon: 'check', c: '#43b987' },
-      { k: 'to_pay', l: 'أُحيل للصرف', n: sent.length, sum: sm(sent), icon: 'coin', c: '#aa7f67' },
-      { k: 'honored', l: 'مكرَّم', n: done.length, sum: sm(done), icon: 'trophy', c: '#00253e' }]} />
-    <div className="tasks stg" style={{ marginTop: 12 }}>
-      <Task n={appr.length} label="معتمدة بانتظار الإحالة للصرف" icon="coin" onClick={() => go('payroll')} />
-      <Task n={sent.length} label="أُحيلت وبانتظار تأكيد الإيداع" icon="trophy" onClick={() => go('payroll')} /></div>
     {sel && <NomModal nom={sel} onClose={() => setSel(null)} />}
   </>
 }
