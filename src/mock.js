@@ -18,7 +18,7 @@ const names = ['سالم الحارثي', 'مريم البلوشي', 'خالد �
 const employees = names.map((name, i) => ({ emp_no: String(1001 + i), name, title: 'أخصائي', division_id: divs[i % 4].id }))
 const cyc = []; for (const [t, ps] of [['service', 4], ['initiator', 4], ['innovator', 2]]) for (let p = 1; p <= ps; p++) cyc.push({ id: `c-${t}-${p}`, year: 2026, track: t, period: p, is_open: p <= 2, closes_on: p === 1 ? '2026-04-15' : null })
 const score = (v) => Object.fromEntries(criteria.filter((c) => c.track === 'service').map((c) => [c.id, v]))
-const mkNom = (o) => ({ id: uid(), year: 2026, status: 'draft', scores: {}, evidence_notes: {}, total: 0, team: [], people: [o.emp_no], created_at: new Date().toISOString(), job_title: 'أخصائي', direct_manager: 'مدير الدائرة',
+const mkNom = (o) => ({ id: uid(), year: 2026, status: 'draft', scores: {}, evidence_notes: {}, total: 0, team: [], people: [o.emp_no], created_at: new Date().toISOString(), submitted_at: o.status && o.status !== 'draft' ? new Date(Date.now() - ((uid().length * 7919) % 9 + 1) * 864e5).toISOString() : null, job_title: 'أخصائي', direct_manager: 'مدير الدائرة',
   justification: 'تميز في الأداء وإنجاز المعاملات بدقة وسرعة ملحوظة.', ...o, emp_name: employees.find((e) => e.emp_no === o.emp_no).name })
 const db = {
   year_settings: [{ year: 2026, approved_headcount: 1500, reference_date: '2026-01-01', rate_per_employee: 15, service_award: 300, innovator_prizes: { 1: 500, 2: 400, 3: 300 }, closed: false }, { year: 2027, approved_headcount: null, closed: false }],
@@ -91,7 +91,7 @@ function from(t) {
     if (ord) out = [...out].sort((a, b) => (a[ord] < b[ord] ? 1 : -1)); if (lim) out = out.slice(0, lim)
     return res(single ? out[0] : out)
   }
-  const q = { select: () => q, order: (c) => { ord = c; return q }, limit: (n) => { lim = n; return q }, eq: (k, v) => { filters.push([k, v]); return q }, single: () => { single = true; return q },
+  const q = { select: () => q, order: (c) => { ord = c; return q }, limit: (n) => { lim = n; return q }, range: (a, z) => { lim = z + 1; return q }, ilike: () => q, or: () => q, eq: (k, v) => { filters.push([k, v]); return q }, single: () => { single = true; return q },
     insert: (o) => { const r = { id: uid(), ...o }; db[t].push(r); rows = [r]; return q }, update: (p) => { mode = 'update'; patch = p; return q }, delete: () => { mode = 'delete'; return q },
     upsert: (o) => { for (const r of [].concat(o)) { const k = db[t].find((x) => (r.emp_no ? x.emp_no === r.emp_no : r.division_id && r.year ? x.division_id === r.division_id && x.year === r.year : x.name === r.name)); if (k) Object.assign(k, r); else db[t].push({ id: uid(), ...r }) } rows = db[t]; return q },
     then: (a, b) => run().then(a, b) }

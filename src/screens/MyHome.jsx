@@ -23,12 +23,12 @@ export default function MyHome({ go }) {
   const svc = (q) => yr.find((n) => n.track === 'service' && n.period === q && APPROVED.includes(n.status)) || yr.find((n) => n.track === 'service' && n.period === q && n.status !== 'draft')
   const ini = yr.filter((n) => n.track === 'initiator'); const inv = yr.filter((n) => n.track === 'innovator')
   return <>
-    <div className="hero2"><i className="orb" />
-      <div><div className="small" style={{ color: 'var(--cyan)', fontWeight: 600 }}>{div?.name}</div><h2>مرحباً، {me.full_name}</h2>
-        <p>{back.length ? <>لديك <b style={{ color: 'var(--cyan)' }}>{back.length}</b> ترشيح مُعاد يحتاج استكمالك.</> : drafts.length ? <>لديك <b style={{ color: 'var(--cyan)' }}>{drafts.length}</b> مسودة لم تُرسل.</> : 'كل ترشيحاتك في مسارها.'}</p>
+    <div className="hero2" style={{ '--h1': '#006452', '--h2': '#00827a' }}><i className="orb" />
+      <div><div className="small" style={{ color: 'var(--teal)', fontWeight: 600 }}>{div?.name}</div><h2>مرحباً، {me.full_name}</h2>
+        <p>{back.length ? <>لديك <b style={{ color: 'var(--teal)' }}>{back.length}</b> ترشيح مُعاد يحتاج استكمالك.</> : drafts.length ? <>لديك <b style={{ color: 'var(--teal)' }}>{drafts.length}</b> مسودة لم تُرسل.</> : 'كل ترشيحاتك في مسارها.'}</p>
         <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
-          <button className="btn c" style={{ background: 'var(--cyan)', color: 'var(--navy)' }} onClick={() => go('initiator')}><Icon n="spark" size={18} />ترشيح مبادر</button>
-          {div?.is_service && <button className="btn o" style={{ background: 'transparent', color: '#fff', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,.45)' }} onClick={() => go('service')}><Icon n="service" size={18} />ترشيح خدمة المستفيدين</button>}</div></div>
+          <button className="btn t" onClick={() => go('initiator')}><Icon n="spark" size={18} />ترشيح مبادر</button>
+          {div?.is_service && <button className="btn o" onClick={() => go('service')}><Icon n="service" size={18} />ترشيح خدمة المستفيدين</button>}</div></div>
       <div className="cubes">{['trophy', 'service', 'spark'].map((k, i) => <div className="cube" key={k} style={{ '--d': `${i * -1.4}s` }}><Icon n={k} size={34} stroke={1.5} /></div>)}</div></div>
 
     {(back.length > 0 || drafts.length > 0) && <><div className="sec"><h2>تحتاج استكمالاً</h2></div><div className="card tw"><table><thead><tr><th>الموظف</th><th>المسار</th><th>الدورة</th><th>الحالة</th><th>السبب</th><th /></tr></thead><tbody>
@@ -36,7 +36,7 @@ export default function MyHome({ go }) {
         <td><button className="btn s t" onClick={() => { sessionStorage.setItem('edit', n.id); go(n.track) }}>استكمال</button></td></tr>)}</tbody></table></div></>}
     {bud && <><div className="sec"><h2>مخصص المبادر المتاح لتقسيمك</h2></div>
       <div className="budbanner"><div><div className="bl">المتاح الآن</div><div className="bv num"><CountUp value={fmt(bud.balance)} /><small> ر.ع</small></div></div>
-        <div className="bbar"><div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><Ring value={bud.allocation - bud.balance} max={bud.allocation || 1} color="#43b987">{Math.round(((bud.allocation - bud.balance) / (bud.allocation || 1)) * 100)}%</Ring><div className="prog" style={{ flex: 1 }}><i style={{ width: `${Math.min(100, ((bud.allocation - bud.balance) / (bud.allocation || 1)) * 100)}%` }} /></div></div><div className="small">المخصص السنوي {fmt(bud.allocation)} ر.ع · المعتمد {fmt(bud.allocation - bud.balance)} ر.ع</div></div>
+        <div className="bbar"><div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><Ring value={bud.allocation - bud.balance} max={bud.allocation || 1} color="#43b987">{Math.round(((bud.allocation - bud.balance) / (bud.allocation || 1)) * 100)}%</Ring><div className="small" style={{ flex: 1 }}>المخصص السنوي {fmt(bud.allocation)} ر.ع<br />المعتمد {fmt(bud.allocation - bud.balance)} ر.ع</div></div></div>
         <div className="blim"><Icon n="shield" size={16} />مبلغ المبادر للموظف الواحد: من <b className="num">{fmt(ys?.initiator_min ?? 50)}</b> إلى <b className="num">{fmt(ys?.initiator_max ?? 300)}</b> ر.ع</div></div></>}
     <div className="sec"><h2>حصيلة التكريم في {year}</h2></div>
     <div className="honor stg">

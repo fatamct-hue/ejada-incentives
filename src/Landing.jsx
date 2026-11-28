@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { sb } from './supabase'
+import { CountUp } from './motion'
 import Login from './Login'
 import Icon, { TRACK_ICON } from './Icon'
 import { TRACKS, asset } from './lib'
@@ -19,6 +21,8 @@ const ROLES_INFO = [
 
 export default function Landing() {
   const [auth, setAuth] = useState(sessionStorage.getItem('reqmode') ? 'request' : null)
+  const [nd, setNd] = useState(0)
+  useEffect(() => { sb.rpc('public_divisions').then((r) => setNd((r.data || []).length)).catch(() => {}) }, [])
   const open = (m) => { sessionStorage.removeItem('reqmode'); setAuth(m) }
   return <div className="landing">
     <header className="lhead"><img src={asset('brand/logo-horizontal-white.png')} alt="وزارة الإسكان والتخطيط العمراني" />
@@ -30,6 +34,7 @@ export default function Landing() {
         <h1>منصة حوافز <em>الإجادة المؤسسية</em></h1>
         <p>منصة موحّدة تجمع ترشيحات الجهات وتعتمدها وتصرف حوافزها وتوثّق تكريم المتميزين، في ثلاثة مسارات تحفّز التميز والابتكار والمبادرة.</p>
         <div className="lh-cta"><button className="btn c" onClick={() => open('login')}><Icon n="shield" size={18} />دخول المنصة</button><button className="btn o" onClick={() => open('request')}><Icon n="users" size={18} />قدّم طلب انضمام</button></div></Reveal>
+        <div className="lstats">{[[3, 'مسارات تحفيزية'], [nd, 'تقسيماً مشاركاً'], [4, 'مراحل من الترشيح إلى التكريم']].filter((x) => x[0]).map(([n, l]) => <div key={l}><b className="num"><CountUp value={n} /></b><span>{l}</span></div>)}</div>
         <div className="lh-tracks">{Object.entries(TRACKS).map(([k, T], i) => <div className="cube big" key={k} style={{ '--d': `${i * -1.3}s` }}><Icon n={TRACK_ICON[k]} size={40} stroke={1.4} /><span>{T.short}</span></div>)}</div></div>
       <a className="lscroll" href="#about" aria-label="للأسفل"><Icon n="arrow" size={20} style={{ transform: 'rotate(-90deg)' }} /></a></section>
 
