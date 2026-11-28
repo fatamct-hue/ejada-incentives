@@ -28,7 +28,7 @@ export default function NomModal({ nom, onClose }) {
   if (r === ap && s === 'review') btns.push(['needs_info', 'إعادة للاستكمال', 'd', true])
   if (r === ap && s === 'review') btns.push(['approve', 'اعتماد', 'g'])
   if (r === 'admin_fin' && s === 'approved') btns.push(['to_pay', 'تصنيف: أُحيل للصرف', 't'])
-  if (r === 'ejada' && s === 'to_pay') btns.push(['honor', 'تسجيل التكريم', 'g'])
+  if (r === 'admin_fin' && s === 'to_pay') btns.push(['honor', 'تأكيد الإيداع وتسجيل التكريم', 'g'])
   const needsDate = ['honor'].some((x) => btns.some((b) => b[0] === x))
   const group = {}; criteria.filter((c) => c.track === nom.track).forEach((c) => { (group[c.group_title] ||= []).push(c) })
   return <Modal title={`${nom.emp_name} — ${T.short}`} onClose={onClose}

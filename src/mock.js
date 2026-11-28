@@ -1,10 +1,9 @@
 // وضع المعاينة: بيانات وهمية في الذاكرة بدل Supabase (يُفعَّل ببناء VITE_DEMO=1 فقط)
 const uid = () => crypto.randomUUID()
 const D = (n) => n
-const divs = ['المديرية العامة للإسكان والتخطيط العمراني (مسقط)', 'المديرية العامة للإسكان والتخطيط العمراني (ظفار)', 'المديرية العامة للإسكان والتخطيط العمراني (الداخلية)', 'دائرة خدمة المراجعين', 'المديرية العامة للتطوير والدراسات', 'دائرة نظم المعلومات الجغرافية', 'المديرية العامة للشؤون الإدارية والمالية'].map((name, i) => ({
-  id: 'd' + i, name, parent_id: null, counted_in_parent: i === 5, governorate: ['مسقط', 'ظفار', 'الداخلية', 'مسقط', 'مسقط', 'مسقط', 'مسقط'][i], is_service: i < 6, active: true }))
-divs[5].parent_id = 'd4'
-const heads = [180, 140, 150, 60, 90, 25, 45]
+const divs = ['المديرية العامة للإسكان والتخطيط العمراني (مسقط)', 'المديرية العامة للإسكان والتخطيط العمراني (ظفار)', 'المديرية العامة للإسكان والتخطيط العمراني (الداخلية)', 'المديرية العامة للتطوير والدراسات', 'دائرة نظم المعلومات الجغرافية', 'المديرية العامة للشؤون الإدارية والمالية'].map((name, i) => ({
+  id: 'd' + i, name, parent_id: null, counted_in_parent: false, governorate: ['مسقط', 'ظفار', 'الداخلية', 'مسقط', 'مسقط', 'مسقط'][i], is_service: i < 5, active: true }))
+const heads = [180, 140, 150, 90, 60, 45]
 const crit = (t, rows) => rows.flatMap(([g, ls], gi) => ls.map((label, li) => ({ track: t, group_title: g, group_ord: gi + 1, label, max_score: 10, active: true })))
 const sc = crit('service', [['جودة وكفاءة تقديم الخدمة', ['دقة إنجاز المعاملات واكتمالها، وخلوها من الأخطاء', 'الإلمام الشامل بأنظمة وإجراءات العمل المحدثة', 'القدرة على تقديم حلول مرنة وبدائل مناسبة تسعد المستفيدين']],
   ['اللباقة وحسن التعامل', ['الاستقبال الإيجابي والترحيب بالمستفيدين باهتمام', 'القدرة على احتواء المواقف والتعامل مع الملاحظات بهدوء ورقي', 'الوضوح والشفافية والأسلوب الإيجابي في الرد على الاستفسارات']],
@@ -48,7 +47,7 @@ const db = {
   const iq = { 1: ['honored', 'to_pay', 'approved', 'honored', 'approved', 'to_pay', 'honored'], 2: ['honored', 'approved', 'to_pay', 'review', 'honored', 'review', 'approved'], 3: ['to_pay', 'honored', 'review', 'approved', 'honored', 'approved', 'honored'], 4: ['review', 'approved', 'review', 'review', 'approved', 'review', 'review'] }
   const dt = (q, st) => ({ submitted_at: `2026-${String(q * 3 + 1 > 12 ? 11 : q * 3 + 1).padStart(2, '0')}-05T08:00:00Z`, paid_on: ['to_pay', 'honored'].includes(st) ? `2026-${String(Math.min(12, q * 3 + 1)).padStart(2, '0')}-14` : null, honored_on: st === 'honored' ? `2026-${String(Math.min(12, q * 3 + 1)).padStart(2, '0')}-28` : null })
   for (let q = 1; q <= 4; q++) divs.forEach((d, i) => {
-    if (d.is_service && !has('service', q, d.id) && i < 6) { const st = cyc3[q][i]; db.nominations.push(mkNom({ track: 'service', period: q, division_id: d.id, emp_no: String(2000 + i * 4), status: st, total: 78 + ((i * 7 + q * 3) % 18), scores: score(8), amount: 300, ...dt(q, st) })) }
+    if (d.is_service && !has('service', q, d.id) && i < 5) { const st = cyc3[q][i]; db.nominations.push(mkNom({ track: 'service', period: q, division_id: d.id, emp_no: String(2000 + i * 4), status: st, total: 78 + ((i * 7 + q * 3) % 18), scores: score(8), amount: 300, ...dt(q, st) })) }
     if (!d.counted_in_parent && !has('initiator', q, d.id)) { const st = iq[q][i]; db.nominations.push(mkNom({ track: 'initiator', period: q, division_id: d.id, emp_no: String(2001 + i * 4), status: st, initiative_title: ['لوحة متابعة الأداء', 'الأرشفة الرقمية', 'تبسيط النماذج', 'مركز الاستفسارات', 'قاعدة المعرفة', 'نظام تتبع الملاحظات', 'الشباك الواحد'][(i + q) % 7], amount: 80 + ((i * 3 + q) % 8) * 30, total: 80 + ((i + q) % 15), ...dt(q, st) })) }
   })
   ;[[2, 1, 'honored', 'نظام تنبيه ذكي لاستحقاق المعاملات', 'NB-102', 2], [1, 2, 'to_pay', 'مساعد ذكي للمراجعين', 'NB-141', 2], [4, 3, 'approved', 'أتمتة مطابقة الإحداثيات', 'NB-127', 2]].forEach(([di, rk, st, idea, no, per]) => { if (!db.nominations.some((n) => n.track === 'innovator' && n.period === per && n.rank === rk)) db.nominations.push(mkNom({ track: 'innovator', period: per, rank: rk, division_id: divs[di].id, emp_no: String(2002 + di * 4), status: st, amount: [0, 500, 400, 300][rk], idea_title: idea, idea_no: no, approved_on: '2026-10-10', ...dt(per * 2, st) })) })

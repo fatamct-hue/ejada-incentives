@@ -602,3 +602,41 @@ button.hc:hover{transform:translateY(-3px) scale(1.12);box-shadow:0 8px 16px col
 @keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 160px)) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.halo::before,.hc.review::after,.prog i::after,.fbar i::after,.mbar i::after,.ub i::after{animation:none}}
 @media (max-width:720px){.dtab .dn{min-width:130px}.dtw{overflow:auto}}
+
+/* ============ حركات إضافية لكل الصفحات ============ */
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+.btn.o .ripple,.btn.t .ripple{background:rgba(0,130,122,.25)}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.spbar{position:fixed;top:0;inset-inline-start:0;height:3px;width:calc(var(--sp,0) * 100%);background:linear-gradient(90deg,var(--teal),var(--cyan));z-index:70;transition:width .12s linear}
+.page>*{animation:rise .55s var(--ease) both}
+.page>*:nth-child(1){animation-delay:.02s}.page>*:nth-child(2){animation-delay:.08s}.page>*:nth-child(3){animation-delay:.14s}.page>*:nth-child(4){animation-delay:.2s}.page>*:nth-child(5){animation-delay:.26s}.page>*:nth-child(n+6){animation-delay:.32s}
+.sec h2{position:relative;display:inline-block}
+.sec h2::after{content:"";position:absolute;bottom:-5px;inset-inline-start:0;height:3px;width:42%;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--cyan));transform-origin:right;animation:draw .8s var(--ease) both .2s}
+.card{transition:box-shadow .3s var(--ease),transform .3s var(--ease)}
+.kpi .kic{transition:transform .35s var(--ease)}.kpi:hover .kic{transform:rotate(-10deg) scale(1.12)}
+.tw tbody tr{transition:background .2s}.tw tbody tr:hover{background:color-mix(in srgb,var(--teal-b) 55%,transparent)}
+.tw tbody tr:hover td:first-child{box-shadow:inset -3px 0 0 var(--teal)}
+input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 3px rgba(0,130,122,.2);border-color:var(--teal);transition:box-shadow .2s}
+.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,37,62,.18)}.btn:not(:disabled):active{transform:scale(.97)}
+.btn.t,.btn.g{background-size:200% 100%}.btn.t:not(:disabled):hover,.btn.g:not(:disabled):hover{filter:brightness(1.07)}
+.bellbtn:hover .ic,.bellbtn:focus .ic{animation:wig .6s ease}
+.bdot{animation:bdot 2s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(14deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+@keyframes bdot{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}50%{box-shadow:0 0 0 6px rgba(179,38,30,0)}}
+.toast{transition:opacity .25s,transform .35s var(--ease);transform:translate(-50%,20px)}.toast.on{transform:translate(-50%,0)}
+.nav a .ic{transition:transform .3s var(--ease)}.nav a:hover .ic{transform:scale(1.18) rotate(-6deg)}
+.nav a.on::after{content:"";position:absolute}
+.tabs .btn,.tabs button,.seg button{transition:transform .2s var(--ease),background .2s,color .2s,box-shadow .2s}.tabs .btn:hover,.tabs button:hover{transform:translateY(-2px)}
+.pill{animation:pop .35s var(--ease) both}
+.empty .ic{animation:float 3.4s ease-in-out infinite}
+.sect .nn{animation:pop .5s var(--ease) both}
+.sect+.card,.card.form{animation:rise .5s var(--ease) both}
+.cr{transition:background .2s}.cr:hover{background:rgba(0,130,122,.05)}
+.gauge circle:last-child,.gauge path:last-child{transition:stroke-dashoffset .8s var(--ease),stroke-dasharray .8s var(--ease)}
+.check .ok,.chk .ok{animation:pop .4s var(--ease)}
+.authbox{animation:pop .4s var(--ease) both}
+.pal{animation:pop .25s var(--ease) both}
+.lc{animation:pop .5s var(--ease) both}
+.ur .ub i,.mbar i{transform-origin:right;animation:draw .9s var(--ease) both}
+@media (hover:none){.card.lift{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.page>*,.sec h2::after,.pill,.empty .ic,.bdot,.ripple{animation:none}}

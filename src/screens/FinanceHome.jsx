@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useApp, Kpi, Sec, TRACKS, periodName, fmt, Tk } from '../lib'
+import { useApp, Kpi, Sec, TRACKS, periodName, fmt, fdate, Tk } from '../lib'
 import Icon from '../Icon'
 import { RoleHero } from '../ui'
 import { burst } from '../motion'
@@ -11,7 +11,7 @@ const since = (n) => (n.submitted_at ? Math.max(0, Math.floor((Date.now() - new 
 export default function FinanceHome({ go }) {
   const { me, year, noms, divName, rpc, reload, say } = useApp()
   const [sel, setSel] = useState(null); const [rows, setRows] = useState([]); const [busy, setBusy] = useState(false)
-  const [p1, setP1] = useState({}); const [p2, setP2] = useState({}); const [tf, setTf] = useState(''); const [qf, setQf] = useState(0)
+  const [p1, setP1] = useState({}); const [p2, setP2] = useState({}); const [p3, setP3] = useState({}); const [dd, setDd] = useState(new Date().toISOString().slice(0, 10)); const [tf, setTf] = useState(''); const [qf, setQf] = useState(0)
   useEffect(() => { rpc('budget_table', { p_year: year }).then((r) => setRows(r || [])).catch(() => {}) }, [year, noms])
   const yr = useMemo(() => noms.filter((n) => n.year === year), [noms, year])
   const sum = (k) => rows.reduce((s, r) => s + Number(r[k]), 0)
@@ -19,17 +19,17 @@ export default function FinanceHome({ go }) {
   const inQ = (n) => !qf || (n.track === 'innovator' ? n.period === Math.ceil(qf / 2) : n.period === qf)
   const ready = yr.filter((n) => n.status === 'approved' && (!tf || n.track === tf) && inQ(n))
   const sent = yr.filter((n) => n.status === 'to_pay'); const done = yr.filter((n) => n.status === 'honored')
-  const c1 = wait.filter((n) => p1[n.id]); const c2 = ready.filter((n) => p2[n.id])
+  const c1 = wait.filter((n) => p1[n.id]); const c2 = ready.filter((n) => p2[n.id]); const c3 = sent.filter((n) => p3[n.id])
   const tot = (l) => l.reduce((s, n) => s + Number(n.amount || 0), 0)
-  const todo = wait.length + yr.filter((n) => n.status === 'approved').length
-  const run = async (list, action, msg, setP) => {
+  const todo = wait.length + yr.filter((n) => n.status === 'approved').length + sent.length
+  const run = async (list, action, msg, setP, date) => {
     if (!list.length) return say('حدّد ترشيحاً واحداً على الأقل')
     if (!window.confirm(`${msg} لعدد ${list.length}؟`)) return
     setBusy(true); let ok = 0
-    for (const n of list) { try { await rpc('transition_nomination', { p_id: n.id, p_action: action }); ok++ } catch (e) { say(e.message || 'تعذّر التنفيذ'); break } }
+    for (const n of list) { try { await rpc('transition_nomination', { p_id: n.id, p_action: action, p_date: date || null }); ok++ } catch (e) { say(e.message || 'تعذّر التنفيذ'); break } }
     setBusy(false); setP({}); await reload(); if (ok) { say(`تم تنفيذ ${ok} ترشيح`); burst() }
   }
-  const all1 = wait.length > 0 && wait.every((n) => p1[n.id]); const all2 = ready.length > 0 && ready.every((n) => p2[n.id])
+  const all1 = wait.length > 0 && wait.every((n) => p1[n.id]); const all2 = ready.length > 0 && ready.every((n) => p2[n.id]); const all3 = sent.length > 0 && sent.every((n) => p3[n.id])
   const top = [...rows].sort((a, b) => b.allocation - a.allocation).slice(0, 8)
   return <>
     <RoleHero role="admin_fin" name={me.full_name} stat={[todo, todo === 1 ? 'إجراء مالي بانتظارك' : 'إجراءات مالية بانتظارك']} />
@@ -61,9 +61,14 @@ export default function FinanceHome({ go }) {
       </div>
     </div>
 
-    <div className="card flowline" style={{ marginTop: 14 }}><Icon n="trophy" size={20} style={{ color: 'var(--sand)' }} />
-      <div><b>بعد الإحالة:</b> <span className="muted">يُسجَّل «مكرَّم» في النظام من فريق الإجادة بعد إقامة التكريم، فيظهر في مؤشراته وفي صفحة المدير العام للجهة.</span></div>
-      <span className="pill st-to_pay">بانتظار التكريم: {sent.length}</span><span className="pill st-honored">مكرَّم: {done.length}</span></div>
+    <div className="card apstep" style={{ '--c': '#00253e', marginTop: 14 }}>
+      <div className="stephd"><span className="stn">3</span><div><h3>تأكيد الإيداع وتسجيل «مكرَّم»</h3><div className="muted small">بعد إيداع المبلغ في حساب الموظف، سجّل ذلك هنا فتتحول حالته إلى «مكرَّم» ويظهر في المؤشرات وصفحة مدير جهته.</div></div><span className="lc num">{sent.length}</span></div>
+      <div className="tw">{sent.length ? <table><thead><tr><th><input type="checkbox" checked={all3} onChange={(e) => setP3(e.target.checked ? Object.fromEntries(sent.map((n) => [n.id, true])) : {})} /></th><th>الموظف</th><th>الجهة</th><th>المسار</th><th>الدورة</th><th>المبلغ</th><th>أُحيل في</th></tr></thead><tbody>
+        {sent.map((n) => <tr key={n.id}><td><input type="checkbox" checked={!!p3[n.id]} onChange={(e) => setP3({ ...p3, [n.id]: e.target.checked })} /></td><td>{n.emp_name}</td><td className="small">{divName(n.division_id)}</td><td><Tk t={n.track} /></td><td className="small">{n.rank ? `المركز ${n.rank} · ` : ''}{periodName(n.track, n.period)}</td><td className="num"><b>{fmt(n.amount)}</b></td><td className="small">{fdate(n.paid_on)}</td></tr>)}</tbody></table> : <div className="empty"><Icon n="check" size={24} />لا حوافز بانتظار تأكيد الإيداع.</div>}</div>
+      <div className="stepft"><span className="muted small">المحدد: {c3.length} · {fmt(tot(c3))} ر.ع · مكرَّم حتى الآن: {done.length}</span>
+        <label className="small" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>تاريخ الإيداع <input type="date" value={dd} onChange={(e) => setDd(e.target.value)} /></label>
+        <button className="btn g" disabled={busy || !c3.length} onClick={() => run(c3, 'honor', 'تأكيد إيداع المبالغ وتسجيل المكرَّمين', setP3, dd)}><Icon n="trophy" size={16} />تأكيد الإيداع — مكرَّم</button></div>
+    </div>
 
     <Sec t="استهلاك المخصصات"><button className="btn s o" onClick={() => go('budget')}>التفاصيل الكاملة</button></Sec>
     <div className="card">{top.length ? top.map((r) => { const used = r.q1 + r.q2 + r.q3 + r.q4; const pct = r.allocation ? Math.min(100, (used / r.allocation) * 100) : 0

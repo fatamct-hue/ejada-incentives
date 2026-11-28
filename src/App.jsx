@@ -2,6 +2,7 @@ import { Component, useEffect, useState } from 'react'
 import { sb, configured } from './supabase'
 import { Provider, useApp, ROLES, ROLE_META, asset, shortName } from './lib'
 import Icon from './Icon'
+import { useGlobalFx } from './motion'
 import Landing from './Landing'
 import CommandHome from './screens/CommandHome'
 import ApprovalHome from './screens/ApprovalHome'
@@ -71,6 +72,7 @@ function Shell() {
   const { me, year, setYear, years, toast, loaded, divisions, requests, noms, say } = useApp()
   const [page, setPage] = useState((location.hash || '#home').slice(1).split('?')[0])
   const [open, setOpen] = useState(false); const [pal, setPal] = useState(false)
+  useGlobalFx()
   useEffect(() => { const h = () => setPage((location.hash || '#home').slice(1).split('?')[0]); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, [])
   const myDiv = divisions.find((d) => d.id === me.division_id)
   const lockedService = me.role === 'dg' && !myDiv?.is_service
@@ -116,7 +118,7 @@ function Shell() {
         <button className="bellbtn" onClick={() => go(bellTo)} title={bell ? `${bell} بانتظارك` : 'لا إجراءات معلّقة'} aria-label="الإشعارات"><Icon n="bell" size={20} />{bell > 0 && <span className="bdot">{bell}</span>}</button>
         <div className="uchip"><span className="uav">{initials}</span><span className="un"><b>{me.full_name}</b><small>{ROLE_META[me.role].title}</small></span></div></div>
       {me.is_super && me.role !== 'ejada' && <div className="vbanner"><Icon n="shield" size={16} />وضع العرض: تُشاهد المنصة الآن كـ <b>{ROLE_META[me.role].title}{me.role === 'dg' ? ' — ' + shortName(divisions.find((d) => d.id === me.division_id)?.name || '') : ''}</b></div>}
-      <div className="content">{loaded ? <div className="page" key={cur[0] + year}><Boundary key={cur[0]}><S track={cur[0]} go={go} /></Boundary></div> : <div className="grid g4">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" />)}</div>}
+      <div className="spbar" aria-hidden="true" /><div className="content">{loaded ? <div className="page" key={cur[0] + year}><Boundary key={cur[0]}><S track={cur[0]} go={go} /></Boundary></div> : <div className="grid g4">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" />)}</div>}
         <footer className="appfoot">وزارة الإسكان والتخطيط العمراني · فريق الإجادة المؤسسية · منصة حوافز الإجادة المؤسسية</footer></div>
     </div>
     <div className={`toast ${toast ? 'on' : ''}`}>{toast}</div>
