@@ -25,7 +25,7 @@ export default function Landing() {
   useEffect(() => { sb.rpc('public_divisions').then((r) => setNd((r.data || []).length)).catch(() => {}) }, [])
   const open = (m) => { sessionStorage.removeItem('reqmode'); setAuth(m) }
   return <div className="landing">
-    <header className="lhead"><img src={asset('brand/logo-horizontal-white.png')} alt="وزارة الإسكان والتخطيط العمراني" />
+    <header className="lhead"><b className="lwm">منصة حوافز الإجادة المؤسسية</b>
       <nav><a href="#about">عن المنصة</a><a href="#tracks">المسارات</a><a href="#flow">كيف تعمل</a><a href="#roles">الأدوار</a></nav>
       <div className="lact"><button className="btn o s" onClick={() => open('request')}>طلب حساب</button><button className="btn c s" onClick={() => open('login')}><Icon n="shield" size={16} />دخول</button></div></header>
 

@@ -97,7 +97,6 @@ function Shell() {
     {pal && <Palette items={nav.filter((n) => !n[4])} go={go} onClose={() => setPal(false)} />}
     {open && <div className="scrim" onClick={() => setOpen(false)} />}
     <aside className={`side ${open ? 'open' : ''}`}>
-      <img src={asset('brand/logo-horizontal-white.png')} alt="وزارة الإسكان والتخطيط العمراني" style={{ width: '100%' }} />
       <div className="brand">منصة حوافز الإجادة المؤسسية</div>
       <nav className="nav">{nav.map(([k, l, , ic, lock]) => lock
         ? <a key={k} href="#home" className="locked" title="هذا المسار غير مشمول لتقسيمك" onClick={(e) => { e.preventDefault(); say('مسار خدمة المستفيدين متاح للجهات المستحقة فقط، وتقسيمك غير مشمول به.') }}><Icon n={ic} />{l}<Icon n="lock" size={15} className="lk" /></a>
