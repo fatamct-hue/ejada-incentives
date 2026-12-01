@@ -15,7 +15,7 @@ jobs:
       - run: npm run build
         env:
           # إغلاق مؤقت: 1 = صفحة إغلاق فقط (بلا كود المنصة ولا عناوين الخادم). لإعادة الفتح اجعلها 0.
-          VITE_CLOSED: '1'
+          VITE_CLOSED: '0'
           VITE_SUPABASE_URL: https://faqgbpckewxnpazszqeo.supabase.co
           # المفتاح العام anon (عام بطبيعته؛ الحماية بقواعد RLS)
           VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZhcWdicGNrZXd4bnBhenN6cWVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NjMzNjcsImV4cCI6MjExMDMzOTM2N30.LY4q1fLznFlFv-IiTvNAcHOSZvs7B8QF9GEGn2Eiuig
