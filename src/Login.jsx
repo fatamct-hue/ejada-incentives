@@ -9,7 +9,6 @@ function Frame({ children, onSubmit, onClose }) {
   return <div className="authov" onClick={onClose}>
     <form className="card ch authbox" onSubmit={onSubmit} onClick={(e) => e.stopPropagation()}>
       {onClose && <button type="button" className="authx" onClick={onClose} aria-label="إغلاق">✕</button>}
-      <img src={asset('brand/logo-horizontal.png')} alt="وزارة الإسكان والتخطيط العمراني" style={{ width: '100%', maxWidth: 260, alignSelf: 'center' }} />
       <h2 style={{ textAlign: 'center', fontSize: 20 }}>منصة حوافز الإجادة المؤسسية</h2>
       {children}
     </form></div>
